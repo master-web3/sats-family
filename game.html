@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Sats Rush</title>
+    <title>Bitcoin Rush</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -308,16 +308,16 @@
       <!-- HUD -->
       <div class="hud">
         <div class="hud-balance">
-          <span class="label">Sats balance</span>
+          <span class="label">Bitcoin balance</span>
           <span class="label" id="vipBadge" style="display:none; color: var(--orange-strong);">👑 VIP — 2× active</span>
-          <span class="amount"><span id="hudSats">0</span> <span class="unit">SATS</span></span>
+          <span class="amount"><span id="hudSats">0</span> <span class="unit">BITCOIN SATS</span></span>
           <span class="sub">Lifetime mined: <span class="mono" id="hudLifetime">0</span></span>
         </div>
         <div class="hud-stats">
           <div class="stat"><span class="k">Per tap</span><span class="v" id="statTap">1</span></div>
           <div class="stat"><span class="k">Per second</span><span class="v" id="statSec">0</span></div>
           <div class="stat"><span class="k">Multiplier</span><span class="v" id="statMult">×1.0</span></div>
-          <div class="stat wallet"><span class="k">Withdrawable sats</span><span class="v" id="statWallet">0</span></div>
+          <div class="stat wallet"><span class="k">Withdrawable Bitcoin</span><span class="v" id="statWallet">0</span></div>
         </div>
       </div>
 
@@ -325,10 +325,10 @@
         <!-- MINE ZONE -->
         <section class="mine" id="mineZone" aria-label="Mining area">
           <button class="sound-toggle" id="soundBtn" aria-pressed="true" title="Toggle sound">Sound on</button>
-          <h1>SATS <span class="rush">RUSH</span></h1>
+          <h1>BITCOIN SATS <span class="rush">RUSH</span></h1>
           <p class="tag">Tap the coin. Stack rigs. Catch golden blocks. Build toward real Lightning payouts.</p>
           <div class="coin-zone" id="coinZone">
-            <button class="coin" id="coinBtn" aria-label="Mine sats — tap the coin">
+            <button class="coin" id="coinBtn" aria-label="Mine Bitcoin — tap the coin">
               <svg viewBox="0 0 200 200" role="img" aria-hidden="true">
                 <defs>
                   <radialGradient id="coinFace" cx="38%" cy="32%" r="80%">
@@ -351,10 +351,10 @@
           </div>
           <div class="boost-banner" id="boostBanner">2× BOOST ACTIVE — <span class="mono" id="boostTime">0:00</span> left</div>
           <div class="mine-actions">
-            <button class="btn primary" id="adBtn">Watch ad (30s) — 2× boost + 25 wallet sats</button>
+            <button class="btn primary" id="adBtn">Watch ad (30s) — 2× boost + 25 Bitcoin</button>
             <button class="btn ghost-dark" id="prestigeBtn">Prestige</button>
           </div>
-          <p class="fineprint" style="color: var(--mine-ink-2); margin: 12px 0 0;" id="prestigeHint">Prestige unlocks at 25,000 sats mined this run.</p>
+          <p class="fineprint" style="color: var(--mine-ink-2); margin: 12px 0 0;" id="prestigeHint">Prestige unlocks at 25,000 Bitcoin sats mined this run.</p>
         </section>
 
         <!-- SHOP PANEL -->
@@ -382,25 +382,25 @@
             </div>
             <!-- PREMIUM -->
             <div class="tab-panel" id="panel-premium" role="tabpanel" aria-labelledby="tab-premium">
-              <p class="fineprint" style="margin-top:0;">Starter Pack and VIP are live now — pay with crypto via NOWPayments and your payment is verified automatically. Premium applies to Sats Rush only. The other upgrades below switch on at launch.</p>
+              <p class="fineprint" style="margin-top:0;">Starter Pack and VIP are live now — pay with crypto via NOWPayments and your payment is verified automatically. Premium applies to Bitcoin Rush only. The other upgrades below switch on at launch.</p>
               <div id="premiumList"></div>
             </div>
             <!-- WALLET -->
             <div class="tab-panel" id="panel-wallet" role="tabpanel" aria-labelledby="tab-wallet">
               <div class="wallet-hero">
-                <span class="lbl">Wallet balance · withdrawable sats</span>
-                <div class="amt"><span id="walletAmt">0</span> sats</div>
+                <span class="lbl">Wallet balance · withdrawable Bitcoin</span>
+                <div class="amt"><span id="walletAmt">0</span> Bitcoin sats</div>
                 <div class="progress"><div id="walletProg"></div></div>
-                <span class="fineprint" id="walletProgText">0 of 1,000 sats needed to withdraw</span>
+                <span class="fineprint" id="walletProgText">0 of 1,000 Bitcoin sats needed to withdraw</span>
               </div>
-              <h3 style="margin:0 0 6px; font-family:'Bricolage Grotesque',sans-serif;">How wallet sats are earned</h3>
+              <h3 style="margin:0 0 6px; font-family:'Bricolage Grotesque',sans-serif;">How Bitcoin is earned</h3>
               <ul class="earn-list">
-                <li><span>Rewarded ad boost (watch ad, get boosted)</span><span class="plus">+25 sats</span></li>
-                <li><span>Catch a golden block</span><span class="plus">+5 sats</span></li>
-                <li><span>Complete a mission (below)</span><span class="plus">+10–50 sats</span></li>
+                <li><span>Rewarded ad boost (watch ad, get boosted)</span><span class="plus">+25 Bitcoin sats</span></li>
+                <li><span>Catch a golden block</span><span class="plus">+5 Bitcoin sats</span></li>
+                <li><span>Complete a mission (below)</span><span class="plus">+10–50 Bitcoin sats</span></li>
               </ul>
-              <button class="btn primary" id="withdrawBtn" disabled style="width:100%;">Withdraw via Lightning — 1,000 sats</button>
-              <p class="fineprint">Payouts are funded only by ad and upgrade revenue — never out of thin air. When the pool is funded and you reach 1,000 sats, withdrawal sends real bitcoin to your Lightning address. At launch scale that's cents per player per day, growing with the player base.</p>
+              <button class="btn primary" id="withdrawBtn" disabled style="width:100%;">Withdraw via Lightning — 1,000 Bitcoin sats</button>
+              <p class="fineprint">Payouts are funded only by ad and upgrade revenue — never out of thin air. When the pool is funded and you reach 1,000 Bitcoin sats, withdrawal sends real bitcoin to your Lightning address. At launch scale that's cents per player per day, growing with the player base.</p>
             </div>
           </div>
         </section>
@@ -410,7 +410,7 @@
       <div class="cols">
         <section class="card" aria-label="Missions">
           <h2>Missions</h2>
-          <p class="sub">Finish missions to earn wallet sats on top of your mining — your withdrawable balance, paid over Lightning.</p>
+          <p class="sub">Finish missions to earn Bitcoin on top of your mining — your withdrawable balance, paid over Lightning.</p>
           <div id="missionList"></div>
         </section>
         <section class="card" aria-label="Milestones">
@@ -430,12 +430,12 @@
             <p>Rewarded ads pay per view, and premium upgrades ($0.99–$14.99, plus the $4.99/month VIP subscription) are bought by players who want to mine faster. That money is the only source of payouts.</p>
           </div>
           <div class="step">
-            <h3>2. Revenue funds the sats pool</h3>
-            <p>In the live game, a share of every ad view and purchase buys real bitcoin for the payout pool. Wallet sats are claims on that pool — the game never promises more than the pool holds.</p>
+            <h3>2. Revenue funds the Bitcoin pool</h3>
+            <p>In the live game, a share of every ad view and purchase buys real bitcoin for the payout pool. Bitcoin are claims on that pool — the game never promises more than the pool holds.</p>
           </div>
           <div class="step">
             <h3>3. Withdraw over Lightning</h3>
-            <p>At launch: reach 1,000 wallet sats and withdraw instantly to any Lightning wallet. Small at first — cents a day per player — and it grows as more players and advertisers join.</p>
+            <p>At launch: reach 1,000 Bitcoin and withdraw instantly to any Lightning wallet. Small at first — cents a day per player — and it grows as more players and advertisers join.</p>
           </div>
         </div>
         <p class="session-note">Your progress saves automatically on this device — rigs keep earning for up to 8 hours while you're away. Play Billing and live ads switch on with the Android launch.</p>
@@ -467,14 +467,14 @@
       var PREMIUM = [
         { id: "starter",   name: "Starter Pack",      price: "$0.99",  icon: "gift",  tag: "One-time",
           buy: "https://nowpayments.io/payment/?iid=4977810485",
-          desc: "10,000 sats dropped straight into your balance, a Second-Hand GPU rig installed and running, and a 2× boost for your first 24 hours. One per player — the cheapest way to skip the slow start.",
-          note: "One-time purchase: each player can buy the Starter Pack once. After paying, the sats, rig and boost are credited as soon as your payment is verified." },
+          desc: "10,000 Bitcoin sats dropped straight into your balance, a Second-Hand GPU rig installed and running, and a 2× boost for your first 24 hours. One per player — the cheapest way to skip the slow start.",
+          note: "One-time purchase: each player can buy the Starter Pack once. After paying, the Bitcoin sats, rig and boost are credited as soon as your payment is verified." },
         { id: "vip",       name: "VIP Membership",    price: "$4.99", icon: "crown", tag: "30 days", featured: true,
           buy: "https://nowpayments.io/payment/?iid=5451775748",
-          desc: "For 30 days: a 2× mining multiplier on everything, +50 wallet sats every day you play, and the VIP badge. The wallet sats alone can cover the month.",
-          note: "One-time payment for 30 days of VIP — no auto-renewal. Pay again anytime to extend. The 2× multiplier and daily wallet sats apply while VIP is active." },
+          desc: "For 30 days: a 2× mining multiplier on everything, +50 Bitcoin every day you play, and the VIP badge. The Bitcoin alone can cover the month.",
+          note: "One-time payment for 30 days of VIP — no auto-renewal. Pay again anytime to extend. The 2× multiplier and daily Bitcoin apply while VIP is active." },
         { id: "boostpack", name: "Boost Pack",        price: "$1.99",  desc: "2× mining on everything for 24 hours. The classic head start." },
-        { id: "dragon",    name: "Dragonmint X1 Rig", price: "$4.99",  desc: "A premium rig that mines 500 sats/sec and never wears out. Yours forever." },
+        { id: "dragon",    name: "Dragonmint X1 Rig", price: "$4.99",  desc: "A premium rig that mines 500 Bitcoin sats/sec and never wears out. Yours forever." },
         { id: "noads",     name: "Remove Ads",        price: "$6.99",  live: true, desc: "No more ad breaks — keep the daily 2× boost anyway, on the house. One purchase removes ads everywhere on the site." },
         { id: "founder",   name: "Founder Pack",      price: "$14.99", desc: "Dragonmint X1 + Remove Ads + a permanent +50% multiplier and the Founder badge." }
       ];
@@ -482,15 +482,15 @@
         { id: "m_taps",   name: "Warm up the finger — tap 100 times",        target: 100,  reward: 10, metric: function () { return S.taps; } },
         { id: "m_rigs",   name: "Build a fleet — own 5 rigs",                target: 5,    reward: 15, metric: function () { return totalRigs(); } },
         { id: "m_golden", name: "Strike gold — catch 2 golden blocks",       target: 2,    reward: 25, metric: function () { return S.goldenCaught; } },
-        { id: "m_rich",   name: "First fortune — mine 50,000 sats in total",  target: 50000, reward: 50, metric: function () { return S.totalAll; } }
+        { id: "m_rich",   name: "First fortune — mine 50,000 Bitcoin sats in total",  target: 50000, reward: 50, metric: function () { return S.totalAll; } }
       ];
       var MILESTONES = [
         { name: "First rig online",        test: function () { return totalRigs() >= 1; } },
-        { name: "1,000 sats mined",        test: function () { return S.totalAll >= 1000; } },
+        { name: "1,000 Bitcoin sats mined",        test: function () { return S.totalAll >= 1000; } },
         { name: "Combo king — ×2.00 tap bonus reached", test: function () { return S.bestCombo >= 2; } },
-        { name: "100,000 sats mined",      test: function () { return S.totalAll >= 100000; } },
+        { name: "100,000 Bitcoin sats mined",      test: function () { return S.totalAll >= 100000; } },
         { name: "First golden block caught", test: function () { return S.goldenCaught >= 1; } },
-        { name: "1,000,000 sats mined",    test: function () { return S.totalAll >= 1000000; } },
+        { name: "1,000,000 Bitcoin sats mined",    test: function () { return S.totalAll >= 1000000; } },
         { name: "Prestiged — Hash Shards earned", test: function () { return S.prestiges >= 1; } }
       ];
       var WITHDRAW_THRESHOLD = 1000;
@@ -505,7 +505,7 @@
       };
       RIGS.forEach(function (r) { S.rigs[r.id] = 0; });
 
-      /* ================= PREMIUM (Sats Rush only — satsFamilyPremium_v1) ================= */
+      /* ================= PREMIUM (Bitcoin Rush only — satsFamilyPremium_v1) ================= */
       /* Local premium state is set ONLY from server-verified entitlements
          (NOWPayments IPN via Netlify Functions). "Applied" flags mark one-time
          benefits already granted on this device. */
@@ -560,7 +560,7 @@
         st.vipDailyLast = today; savePremiumState(st);
         S.wallet += 50;
         snd("coin");
-        toast("VIP daily — <span class='t-green'>+50 wallet sats</span>");
+        toast("VIP daily — <span class='t-green'>+50 Bitcoin</span>");
       }
       function applyStarterBenefits() {
         S.sats += 10000;
@@ -568,9 +568,9 @@
         S.boostUntil = Math.max(S.boostUntil, Date.now() + 24 * 3600 * 1000);
         snd("fanfare");
         var Fs = fx(); if (Fs) { var cb = $("coinBtn"); if (cb) { var rb = cb.getBoundingClientRect(); Fs.confetti(rb.left + rb.width / 2, rb.top + rb.height / 2, 36); } }
-        toast("Starter Pack unlocked — <span class='t-green'>+10,000 sats</span>, GPU rig installed, <span class='t-green'>2× boost for 24h</span>");
+        toast("Starter Pack unlocked — <span class='t-green'>+10,000 Bitcoin sats</span>, GPU rig installed, <span class='t-green'>2× boost for 24h</span>");
       }
-      /* Apply server-verified entitlements for Sats Rush. One-time Starter
+      /* Apply server-verified entitlements for Bitcoin Rush. One-time Starter
          benefits are granted exactly once per device (starterApplied flag). */
       function applyEntitlements(ent) {
         if (!ent || !ent.rush) return false;
@@ -660,7 +660,7 @@
         try {
           var data = JSON.parse(raw), saved = data && data.S;
           if (!saved) return;
-          ["sats", "totalRun", "totalAll", "wallet", "tapLevel", "shards", "prestiges", "boostUntil", "adReadyAt", "bestCombo", "taps", "goldenCaught"].forEach(function (k) {
+          ["Bitcoin sats", "totalRun", "totalAll", "wallet", "tapLevel", "shards", "prestiges", "boostUntil", "adReadyAt", "bestCombo", "taps", "goldenCaught"].forEach(function (k) {
             if (typeof saved[k] === "number" && isFinite(saved[k])) S[k] = saved[k];
           });
           ["cooling", "goldenTouch", "luckyCore", "sound"].forEach(function (k) {
@@ -774,7 +774,7 @@
       function countUpBigNum(target) {
         var el = document.querySelector("#modalBody .big-num");
         var F = fx();
-        if (el && F) F.countUp(el, 0, target, 900, function (n) { return "+" + fmtFull(n) + " sats"; });
+        if (el && F) F.countUp(el, 0, target, 900, function (n) { return "+" + fmtFull(n) + " Bitcoin sats"; });
       }
       $("modalBack").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
 
@@ -807,8 +807,8 @@
             '<div class="icon">' + ICONS[r.id] + '</div>' +
             '<div class="info"><div class="name">' + r.name + (owned ? ' <span class="owned">×' + owned + '</span>' : '') + '</div>' +
             '<div class="desc">' + r.desc + '</div>' +
-            '<div class="rate">+' + fmt(r.rate * globalMult()) + ' sats/sec each</div></div>' +
-            '<div class="buy"><span class="cost">' + fmtFull(cost) + ' sats</span>' +
+            '<div class="rate">+' + fmt(r.rate * globalMult()) + ' Bitcoin sats/sec each</div></div>' +
+            '<div class="buy"><span class="cost">' + fmtFull(cost) + ' Bitcoin sats</span>' +
             '<button data-rig="' + r.id + '" ' + (afford ? '' : 'disabled') + '>Buy ×' + qty + '</button></div></div>';
         });
         $("rigList").innerHTML = html;
@@ -826,7 +826,7 @@
         if (S.sats < cost) return;
         S.sats -= cost; S.rigs[id] += qty;
         snd("coin");
-        toast(rig.name + " ×" + qty + " online — now earning <span class='t-green'>+" + fmt(perSec()) + " sats/sec</span>");
+        toast(rig.name + " ×" + qty + " online — now earning <span class='t-green'>+" + fmt(perSec()) + " Bitcoin sats/sec</span>");
         renderAll();
         var nb = $("rigList").querySelector('button[data-rig="' + id + '"]');
         if (nb && nb.closest(".item")) nb.closest(".item").classList.add("rig-in");
@@ -837,18 +837,18 @@
         return '<div class="item"><div class="icon">' + ICONS[icon] + '</div>' +
           '<div class="info"><div class="name">' + name + (owned ? ' <span class="pill owned-pill">Owned</span>' : '') + '</div>' +
           '<div class="desc">' + desc + '</div></div>' +
-          '<div class="buy">' + (owned ? '' : '<span class="cost">' + fmtFull(cost) + ' sats</span><button data-upg="' + id + '" ' + (S.sats >= cost ? '' : 'disabled') + '>Buy</button>') + '</div></div>';
+          '<div class="buy">' + (owned ? '' : '<span class="cost">' + fmtFull(cost) + ' Bitcoin sats</span><button data-upg="' + id + '" ' + (S.sats >= cost ? '' : 'disabled') + '>Buy</button>') + '</div></div>';
       }
       function renderUpgrades() {
         var html = "";
         html += '<div class="item"><div class="icon">' + ICONS.tap + '</div>' +
           '<div class="info"><div class="name">Tap Power <span class="owned">Level ' + S.tapLevel + '</span></div>' +
-          '<div class="desc">Every tap mines +1 more sat, before multipliers. The grind starts here.</div>' +
-          '<div class="rate">Now: ' + fmt(S.tapLevel * globalMult()) + ' sats per tap (before combo)</div></div>' +
-          '<div class="buy"><span class="cost">' + fmtFull(tapCost()) + ' sats</span>' +
+          '<div class="desc">Every tap mines +1 more Bitcoin sat, before multipliers. The grind starts here.</div>' +
+          '<div class="rate">Now: ' + fmt(S.tapLevel * globalMult()) + ' Bitcoin sats per tap (before combo)</div></div>' +
+          '<div class="buy"><span class="cost">' + fmtFull(tapCost()) + ' Bitcoin sats</span>' +
           '<button data-upg="tap" ' + (S.sats >= tapCost() ? '' : 'disabled') + '>Upgrade</button></div></div>';
         html += upgradeRow("cooling", "cool", "Efficient Cooling", "Better airflow across the whole farm: all rigs produce +25%, forever.", 5000, S.cooling);
-        html += upgradeRow("goldenTouch", "gold", "Golden Touch", "Golden blocks pay out double rewards — and still drop +5 wallet sats.", 2500, S.goldenTouch);
+        html += upgradeRow("goldenTouch", "gold", "Golden Touch", "Golden blocks pay out double rewards — and still drop +5 Bitcoin.", 2500, S.goldenTouch);
         html += upgradeRow("luckyCore", "lucky", "Lucky Core", "Raises the combo ceiling: tap bonus can climb to ×3.00 instead of ×2.00.", 25000, S.luckyCore);
         $("upgradeList").innerHTML = html;
         Array.prototype.forEach.call($("upgradeList").querySelectorAll("button[data-upg]"), function (b) {
@@ -858,7 +858,7 @@
       function buyUpgrade(id) {
         if (id === "tap") {
           var c = tapCost(); if (S.sats < c) return;
-          S.sats -= c; S.tapLevel++; snd("coin"); toast("Tap Power up — now <span class='t-green'>" + fmt(tapValue()) + " sats per tap</span>");
+          S.sats -= c; S.tapLevel++; snd("coin"); toast("Tap Power up — now <span class='t-green'>" + fmt(tapValue()) + " Bitcoin sats per tap</span>");
         } else if (id === "cooling" && !S.cooling && S.sats >= 5000) {
           S.sats -= 5000; S.cooling = true; snd("coin"); toast("Cooling installed — rig output <span class='t-green'>+25%</span>");
         } else if (id === "goldenTouch" && !S.goldenTouch && S.sats >= 2500) {
@@ -907,7 +907,7 @@
               "<p>" + p.desc + "</p>" +
               (p.note ? "<p>" + p.note + "</p>" : "") +
               "<p>Premium purchases switch on at launch: <strong>Google Play Billing</strong> inside the Android app, and card checkout on the web version. The price you see now is the locked launch price.</p>" +
-              "<p>Why it matters: premium revenue is one of the two streams that fund the real-sats payout pool — buyers literally pay the miners.</p>",
+              "<p>Why it matters: premium revenue is one of the two streams that fund the real-Bitcoin payout pool — buyers literally pay the miners.</p>",
               [{ label: "Got it", primary: true }]);
           });
         });
@@ -932,7 +932,7 @@
           var cur = Math.min(m.metric(), m.target), done = m.metric() >= m.target, claimed = !!S.claimedMissions[m.id];
           html += '<div class="mission"><div class="m-info"><div class="m-name">' + m.name + '</div>' +
             '<div class="m-prog">' + fmtFull(cur) + ' / ' + fmtFull(m.target) + '</div></div>' +
-            '<span class="reward">+' + m.reward + ' wallet sats</span>' +
+            '<span class="reward">+' + m.reward + ' Bitcoin</span>' +
             (claimed ? '<span class="pill owned-pill">Claimed</span>'
               : '<button class="btn small primary" data-mission="' + m.id + '" ' + (done ? '' : 'disabled') + '>Claim</button>') +
             '</div>';
@@ -943,7 +943,7 @@
             var m = null; MISSIONS.forEach(function (x) { if (x.id === b.getAttribute("data-mission")) m = x; });
             if (!m || S.claimedMissions[m.id] || m.metric() < m.target) return;
             S.claimedMissions[m.id] = true; S.wallet += m.reward; snd("mission");
-            toast("Mission complete — <span class='t-green'>+" + m.reward + " wallet sats</span>");
+            toast("Mission complete — <span class='t-green'>+" + m.reward + " Bitcoin</span>");
             var Fm = fx(); if (Fm) { Fm.burstAt(b, 12); Fm.floatText(b, "+" + m.reward + " ⚡", { big: true }); }
             renderAll();
             // Ad break at the mission-claim moment (after the celebration).
@@ -973,22 +973,22 @@
       function renderHUD() {
         var vb = $("vipBadge"); if (vb) vb.style.display = vipActive() ? "" : "none";
         $("hudSats").textContent = fmtFull(S.sats);
-        $("hudLifetime").textContent = fmtFull(S.totalAll) + " sats";
+        $("hudLifetime").textContent = fmtFull(S.totalAll) + " Bitcoin sats";
         $("statTap").textContent = fmt(tapValue());
         $("statSec").textContent = fmt(perSec());
         $("statMult").textContent = "×" + globalMult().toFixed(2).replace(/0$/, "");
-        $("statWallet").textContent = fmtFull(S.wallet) + " sats";
+        $("statWallet").textContent = fmtFull(S.wallet) + " Bitcoin sats";
         $("walletAmt").textContent = fmtFull(S.wallet);
         var pct = Math.min(100, S.wallet / WITHDRAW_THRESHOLD * 100);
         $("walletProg").style.width = pct + "%";
-        $("walletProgText").textContent = fmtFull(S.wallet) + " of " + fmtFull(WITHDRAW_THRESHOLD) + " sats needed to withdraw";
+        $("walletProgText").textContent = fmtFull(S.wallet) + " of " + fmtFull(WITHDRAW_THRESHOLD) + " Bitcoin sats needed to withdraw";
         var wb = $("withdrawBtn");
         if (S.wallet >= WITHDRAW_THRESHOLD) {
           wb.disabled = false;
-          wb.textContent = "Withdraw " + fmtFull(S.wallet) + " sats via Lightning";
+          wb.textContent = "Withdraw " + fmtFull(S.wallet) + " Bitcoin sats via Lightning";
         } else {
           wb.disabled = true;
-          wb.textContent = "Withdraw via Lightning — " + fmtFull(WITHDRAW_THRESHOLD - S.wallet) + " sats to go";
+          wb.textContent = "Withdraw via Lightning — " + fmtFull(WITHDRAW_THRESHOLD - S.wallet) + " Bitcoin sats to go";
         }
         /* combo */
         var cm = comboMult();
@@ -1009,16 +1009,16 @@
           ab.textContent = "Next ad boost in " + Math.ceil((S.adReadyAt - now) / 1000) + "s";
         } else {
           ab.disabled = false;
-          ab.textContent = "Watch ad (30s) — 2× boost + 25 wallet sats";
+          ab.textContent = "Watch ad (30s) — 2× boost + 25 Bitcoin";
         }
         /* prestige */
         var gain = prestigeGain(), pb = $("prestigeBtn");
         if (gain >= 1) {
           pb.disabled = false;
-          $("prestigeHint").textContent = "Prestige now for +" + gain + " Hash Shards (+" + gain * 10 + "% forever). Rigs and sats reset; upgrades and wallet stay.";
+          $("prestigeHint").textContent = "Prestige now for +" + gain + " Hash Shards (+" + gain * 10 + "% forever). Rigs and Bitcoin sats reset; upgrades and wallet stay.";
         } else {
           pb.disabled = true;
-          $("prestigeHint").textContent = "Prestige unlocks at 25,000 sats mined this run — " + fmtFull(Math.max(0, 25000 - S.totalRun)) + " to go.";
+          $("prestigeHint").textContent = "Prestige unlocks at 25,000 Bitcoin sats mined this run — " + fmtFull(Math.max(0, 25000 - S.totalRun)) + " to go.";
         }
       }
       function renderAll() { renderHUD(); renderRigs(); renderUpgrades(); renderMissions(); renderMilestones(); }
@@ -1095,8 +1095,8 @@
         var zone = $("mineZone");
         goldenEl = document.createElement("button");
         goldenEl.className = "golden";
-        goldenEl.setAttribute("aria-label", "Golden block! Tap to claim " + fmtFull(reward) + " sats");
-        goldenEl.innerHTML = "<span>GOLDEN<br/>BLOCK</span><span class='g-amt'>" + fmt(reward) + " sats</span>";
+        goldenEl.setAttribute("aria-label", "Golden block! Tap to claim " + fmtFull(reward) + " Bitcoin sats");
+        goldenEl.innerHTML = "<span>GOLDEN<br/>BLOCK</span><span class='g-amt'>" + fmt(reward) + " Bitcoin sats</span>";
         goldenEl.style.left = (8 + Math.random() * 62) + "%";
         goldenEl.style.top = (12 + Math.random() * 55) + "%";
         goldenEl.addEventListener("click", function () {
@@ -1105,7 +1105,7 @@
           S.wallet += gw; S.goldenCaught++;
           snd("golden");
           var Fg = fx(); if (Fg && goldenEl) { Fg.burstAt(goldenEl, 16); Fg.ring(goldenEl); Fg.floatText(goldenEl, "+" + fmtFull(reward), { big: true }); }
-          toast("Golden block! <span class='t-green'>+" + fmtFull(reward) + " sats</span>" + (gw > 0 ? " and <span class='t-green'>+" + gw + " wallet sats</span>" : " (daily wallet-sats limit reached)"));
+          toast("Golden block! <span class='t-green'>+" + fmtFull(reward) + " Bitcoin sats</span>" + (gw > 0 ? " and <span class='t-green'>+" + gw + " Bitcoin</span>" : " (daily Bitcoin limit reached)"));
           clearGolden(); renderAll();
         });
         zone.appendChild(goldenEl);
@@ -1128,7 +1128,7 @@
         if (awaySec >= 20 && earned >= 1) {
           openModal("While you were away",
             "<p>Your rigs kept mining for " + Math.round(awaySec) + " seconds.</p>" +
-            "<p class='big-num'>+" + fmtFull(earned) + " sats</p>" +
+            "<p class='big-num'>+" + fmtFull(earned) + " Bitcoin sats</p>" +
             "<p>In the Android app, rigs keep earning for up to 8 hours while the app is closed.</p>" +
             "<p>Your rigs keep earning while you're away (up to 8h).</p>",
             [{ label: "Collect", primary: true }]);
@@ -1150,7 +1150,7 @@
           "<p class='fineprint'>Rewarded video ad · preview stand-in</p>" +
           "<div class='ad-count' id='adCount'>Watch ad — boost unlocks in 30s</div>" +
           "<div style='height:12px;background:#1f2937;border-radius:999px;overflow:hidden;margin-top:10px'><div id='adProgress' style='height:100%;width:0%;background:#f59e0b;border-radius:999px;transition:width .25s linear'></div></div></div>" +
-          "<p><strong>Reward:</strong> 2× mining boost for 2 minutes + <strong>25 wallet sats</strong>.</p>",
+          "<p><strong>Reward:</strong> 2× mining boost for 2 minutes + <strong>25 Bitcoin</strong>.</p>",
           [{ label: "Close — no boost", onClick: function () {
               if (done) return; done = true; clearInterval(iv);
               var left = Math.ceil((totalMs - watchedMs) / 1000);
@@ -1179,14 +1179,14 @@
           var actions = $("modalActions");
           actions.innerHTML = "";
           var claim = document.createElement("button");
-          claim.className = "btn primary"; claim.textContent = "Claim 2× boost + 25 wallet sats";
+          claim.className = "btn primary"; claim.textContent = "Claim 2× boost + 25 Bitcoin";
           claim.addEventListener("click", function () {
             S.boostUntil = Date.now() + 120000;
             var aw = window.SatsFamilyCapTake ? SatsFamilyCapTake("rush", 25) : 25;
             S.wallet += aw;
             S.adReadyAt = Date.now() + 60000;
             snd("boost");
-            toast("Boost active — <span class='t-green'>2× mining</span>" + (aw > 0 ? " and <span class='t-green'>+" + aw + " wallet sats</span>" : " (daily wallet-sats limit reached)"));
+            toast("Boost active — <span class='t-green'>2× mining</span>" + (aw > 0 ? " and <span class='t-green'>+" + aw + " Bitcoin</span>" : " (daily Bitcoin limit reached)"));
             closeModal(); renderAll();
           });
           actions.appendChild(claim);
@@ -1198,7 +1198,7 @@
         var gain = prestigeGain();
         if (gain < 1) return;
         openModal("Prestige your mine?",
-          "<p>Prestiging resets your sats, rigs and tap level — but you keep your upgrades, missions and wallet.</p>" +
+          "<p>Prestiging resets your Bitcoin, rigs and tap level — but you keep your upgrades, missions and wallet.</p>" +
           "<p>You earn <span class='big-num'>+" + gain + " Hash Shards</span></p>" +
           "<p>Each shard is a permanent <strong>+10%</strong> on everything you mine, forever. You currently hold " + S.shards + " shards.</p>",
           [
@@ -1221,8 +1221,8 @@
       /* ================= WITHDRAW ================= */
       $("withdrawBtn").addEventListener("click", function () {
         if (S.wallet < WITHDRAW_THRESHOLD) return;
-        openModal("Withdraw " + fmtFull(S.wallet) + " sats",
-          "<p>You've reached the payout threshold. At launch, this step asks for your Lightning address and sends the sats instantly — paid from the revenue-funded pool.</p>" +
+        openModal("Withdraw " + fmtFull(S.wallet) + " Bitcoin sats",
+          "<p>You've reached the payout threshold. At launch, this step asks for your Lightning address and sends the Bitcoin sats instantly — paid from the revenue-funded pool.</p>" +
           "<p>In this web preview, payouts aren't live yet: they switch on with the Android launch, once ad and premium revenue is flowing into the pool. Your wallet balance design, threshold and Lightning flow are exactly what ships.</p>",
           [{ label: "Understood", primary: true }]);
       });
@@ -1263,7 +1263,7 @@
       if (offlineEarned >= 1 && offlineSec >= 20) {
         openModal("While you were away",
           "<p>Your rigs kept mining while you were gone.</p>" +
-          "<p class='big-num'>+" + fmtFull(offlineEarned) + " sats</p>" +
+          "<p class='big-num'>+" + fmtFull(offlineEarned) + " Bitcoin sats</p>" +
           "<p>Rigs earn for up to 8 hours while you're away. Your progress saves automatically on this device.</p>" +
           "<p>Your rigs keep earning while you're away (up to 8h).</p>",
           [{ label: "Collect", primary: true }]);
@@ -1362,7 +1362,7 @@
   .sf-pay-qr svg{max-width:100%;height:auto}
   .sf-pay-status{margin-top:12px;font-weight:700;color:#fbbf24;text-align:center}
 
-  /* Sats Family sound/FX + daily calendar */
+  /* Play Games Earn Free Bitcoins sound/FX + daily calendar */
   #sf-mute{position:fixed;left:12px;bottom:62px;z-index:9998;width:38px;height:38px;border-radius:999px;background:#111827;border:1px solid #374151;color:#f9fafb;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);user-select:none}
   #sf-badge.sf-claimable::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid #111827;animation:sfPulse 1s ease infinite}
   .sf-fx-particle{position:fixed;z-index:10002;pointer-events:none;border-radius:3px;transform:translate(-50%,-50%)}
@@ -1417,8 +1417,8 @@
     .sf-fx-float,.sf-fx-ring,.sf-shake,.sf-shake-strong,.sf-pulse,.sf-daily-cell.today,#sf-badge.sf-claimable::after{animation:none}
   }
 </style>
-<div id="sf-topbar"><button type="button" id="sf-top-user" title="Your profile">👤 <span id="sf-top-username">Player</span></button><span class="sf-top-bal">⚡ <span id="sf-top-bal">0</span> sats</span><button type="button" id="sf-top-upgrade">👑 Upgrade</button><button type="button" id="sf-top-withdraw">💸 Withdraw</button></div>
-<div id="sf-offline-overlay" role="alertdialog" aria-modal="true" aria-labelledby="sf-offline-title"><div id="sf-offline-card"><div class="sf-off-icon">📡</div><h3 id="sf-offline-title">You're offline</h3><p>You're offline — connect to internet to play and earn sats</p><button type="button" id="sf-offline-retry">Retry</button></div></div>
+<div id="sf-topbar"><button type="button" id="sf-top-user" title="Your profile">👤 <span id="sf-top-username">Player</span></button><span class="sf-top-bal">⚡ <span id="sf-top-bal">0</span> Bitcoin sats</span><button type="button" id="sf-top-upgrade">👑 Upgrade</button><button type="button" id="sf-top-withdraw">💸 Withdraw</button></div>
+<div id="sf-offline-overlay" role="alertdialog" aria-modal="true" aria-labelledby="sf-offline-title"><div id="sf-offline-card"><div class="sf-off-icon">📡</div><h3 id="sf-offline-title">You're offline</h3><p>You're offline — connect to internet to play and earn Bitcoin</p><button type="button" id="sf-offline-retry">Retry</button></div></div>
 <div id="sf-profile-overlay" role="dialog" aria-modal="true" aria-labelledby="sf-profile-title"><div id="sf-profile-card">
   <button id="sf-profile-close" type="button" aria-label="Close">✕</button>
   <h3 id="sf-profile-title">👤 Player profile</h3>
@@ -1434,30 +1434,30 @@
   <div id="sf-profile-msg"></div>
   <div id="sf-profile-err"></div>
 </div></div>
-<div id="sf-badge" title="Sats Family wallet">⚡ <span id="sf-bal">0</span> sats</div>
+<div id="sf-badge" title="Bitcoin wallet">⚡ <span id="sf-bal">0</span> Bitcoin sats</div>
 <div id="sf-mute" title="Toggle sound" role="button" aria-label="Toggle sound">🔊</div>
 <div id="sf-panel">
-  <h3>⚡ Sats Family Wallet</h3>
-  <div class="row"><span>Sats Rush (withdrawable)</span><b id="sf-rush">0</b></div>
+  <h3>⚡ Bitcoin Wallet</h3>
+  <div class="row"><span>Bitcoin Rush (withdrawable)</span><b id="sf-rush">0</b></div>
   <div class="row"><span>Merge Mania bonus</span><b id="sf-merge">0</b></div>
   <div class="row"><span>Block Rush bonus</span><b id="sf-block">0</b></div>
-  <div class="row"><span>Sats Crush bonus</span><b id="sf-crush">0</b></div>
+  <div class="row"><span>Bitcoin Crush bonus</span><b id="sf-crush">0</b></div>
   <div class="row"><span>Kitchen Chaos bonus</span><b id="sf-kitchen">0</b></div>
   <div class="row"><span>Boss Is Coming bonus</span><b id="sf-boss">0</b></div>
   <div class="row"><span>Daily bonuses</span><b id="sf-daily">0</b></div>
-  <div class="row total"><span>Total sats</span><span id="sf-total">0</span></div>
+  <div class="row total"><span>Total Bitcoin</span><span id="sf-total">0</span></div>
   <div class="row"><span>Day streak</span><b id="sf-streak">0</b></div>
   <div class="row" id="sf-cap-row" style="display:none"><span>⏳ Daily earn limit reached</span><b>come back tomorrow</b></div>
   <div class="sf-daily">
     <div class="sf-daily-title">🎁 Daily rewards — come back every day!</div>
     <div class="sf-daily-grid" id="sf-daily-grid"></div>
-    <button type="button" id="sf-daily-claim" class="sf-daily-btn" style="display:none">Claim sats</button>
+    <button type="button" id="sf-daily-claim" class="sf-daily-btn" style="display:none">Claim Bitcoin</button>
     <div class="sf-daily-next" id="sf-daily-next"></div>
   </div>
-  <a href="game.html">▶ Play Sats Rush</a>
+  <a href="game.html">▶ Play Bitcoin Rush</a>
   <a class="alt" href="merge-mania.html">▶ Play Merge Mania</a>
   <a class="alt" href="block-rush.html">▶ Play Block Rush</a>
-  <a class="alt" href="sats-crush.html">▶ Play Sats Crush</a>
+  <a class="alt" href="sats-crush.html">▶ Play Bitcoin Crush</a>
   <a class="alt" href="kitchen-chaos.html">▶ Play Kitchen Chaos</a>
   <a class="alt" href="boss-is-coming.html">▶ Play Boss Is Coming</a>
   <a class="alt" href="index.html">🏠 All games</a>
@@ -1481,7 +1481,7 @@
   <div id="sf-ad-card">
     <button id="sf-ad-close" type="button" aria-label="Close">✕</button>
     <h3>🎁 Daily reward</h3>
-    <p id="sf-ad-text">Watch a short ad to claim your sats</p>
+    <p id="sf-ad-text">Watch a short ad to claim your Bitcoin</p>
     <div id="sf-ad-stage" style="display:none">
       <div class="sf-ad-ph-icon">📺</div>
       <div class="sf-ad-ph-title">Ad space — ads launching soon</div>
@@ -1489,7 +1489,7 @@
     </div>
     <div id="sf-ad-error" class="sf-pay-err" style="display:none"></div>
     <button type="button" id="sf-ad-watch" class="sf-pay-main">▶ Watch ad</button>
-    <p class="sf-pay-note">Ads keep the games free and fund the sats players earn.</p>
+    <p class="sf-pay-note">Ads keep the games free and fund the Bitcoin players earn.</p>
   </div>
 </div>
 <div id="sf-int-overlay">
@@ -1512,7 +1512,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 //# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
 </script>
 <script>
-/* ===== Sats Family Sound Engine (shared, synthesized — no audio files) ===== */
+/* ===== Play Games Earn Free Bitcoins Sound Engine (shared, synthesized — no audio files) ===== */
 (function(){
   "use strict";
   var SKEY = "satsFamilySound_v1";
@@ -1657,7 +1657,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   })();
 })();
 
-/* ===== Sats Family FX helpers (shared animations) ===== */
+/* ===== Play Games Earn Free Bitcoins FX helpers (shared animations) ===== */
 (function(){
   "use strict";
   var reduced = false;
@@ -1892,12 +1892,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
   var KEY = "satsFamilyWallet_v1";
-  var PTS_PER_SAT = { merge: 100, block: 100, crush: 100, boss: 100, kitchen: 100 };  // base score points per sat (generous early; taper below slows later earning)
-  var EARN_CAPS = { merge: 20, block: 20, crush: 20, boss: 20, kitchen: 20, rush: 30 };  // max free sats per day per game
+  var PTS_PER_SAT = { merge: 100, block: 100, crush: 100, boss: 100, kitchen: 100 };  // base score points per Bitcoin sat (generous early; taper below slows later earning)
+  var EARN_CAPS = { merge: 20, block: 20, crush: 20, boss: 20, kitchen: 20, rush: 30 };  // max free Bitcoin sats per day per game
   var VIP_CAP_MULT = 1.5;  // VIP daily cap = base cap x 1.5 (VIP also earns 2x rate)
   var CAP_KEY = "satsFamilyEarnCap_v1";
   // Earn taper (owner design 2026-12-05): full rate while the wallet is small,
-  // easing off as the balance approaches the 1,000-sat withdrawal threshold.
+  // easing off as the balance approaches the 1,000-Bitcoin sat withdrawal threshold.
   function taperMult(totalBal){
     if (totalBal < 200) return 1;
     if (totalBal < 500) return 0.6;
@@ -1905,7 +1905,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return 0.2;
   }
   function totalBalance(w){ return rushWallet() + (w.merge || 0) + (w.block || 0) + (w.crush || 0) + (w.boss || 0) + (w.kitchen || 0) + (w.daily || 0); }
-  var DAILY_BONUS = 10;       // sats for first play each day
+  var DAILY_BONUS = 10;       // Bitcoin sats for first play each day
   var path = location.pathname;
   var game = path.indexOf("kitchen") >= 0 ? "kitchen" : path.indexOf("boss") >= 0 ? "boss" : path.indexOf("merge") >= 0 ? "merge" : path.indexOf("block") >= 0 ? "block" : path.indexOf("crush") >= 0 ? "crush" : path.indexOf("game") >= 0 ? "rush" : "hub";
   // Netlify Functions live on the website; APKs (file://) must call the site origin.
@@ -1932,8 +1932,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { merge:0, block:0, crush:0, boss:0, kitchen:0, daily:0, carry:0, lastDay:"", streak:0 };
   }
   function save(w){ try { localStorage.setItem(KEY, JSON.stringify(w)); } catch(e){} }
-  // Daily earn caps (rebalance 2026-12-05): free sats per game per UTC day.
-  // Paid paths (Starter bonuses, VIP daily sats, daily calendar) are NOT capped.
+  // Daily earn caps (rebalance 2026-12-05): free Bitcoin sats per game per UTC day.
+  // Paid paths (Starter bonuses, VIP daily Bitcoin sats, daily calendar) are NOT capped.
   function loadCaps(){
     var today = new Date().toISOString().slice(0, 10);
     try { var c = JSON.parse(localStorage.getItem(CAP_KEY) || "null"); if (c && c.date === today) return c; } catch(e){}
@@ -1942,7 +1942,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function saveCaps(c){ try { localStorage.setItem(CAP_KEY, JSON.stringify(c)); } catch(e){} }
   function capFor(g){ var base = EARN_CAPS[g] || 0; return vipActive(g) ? Math.floor(base * VIP_CAP_MULT) : base; }
   function capRemaining(g){ var c = loadCaps(); return Math.max(0, capFor(g) - (c[g] || 0)); }
-  // Reserve up to `amount` sats from today's cap for game g; returns how many may be credited.
+  // Reserve up to `amount` Bitcoin sats from today's cap for game g; returns how many may be credited.
   window.SatsFamilyCapTake = function(g, amount){
     if (!EARN_CAPS[g] || !amount || amount <= 0) return 0;
     var c = loadCaps();
@@ -2100,12 +2100,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (badge) badge.classList.toggle("sf-claimable", !claimedToday);
     if (!claimedToday) {
       btn.style.display = "block";
-      btn.textContent = "▶ Watch ad & claim +" + DAILY_REWARDS[cd - 1] + " sats";
-      nextEl.innerHTML = "Come back tomorrow for <b>+" + tomorrowReward().amount + " sats</b> (Day " + tomorrowReward().day + ")";
+      btn.textContent = "▶ Watch ad & claim +" + DAILY_REWARDS[cd - 1] + " Bitcoin sats";
+      nextEl.innerHTML = "Come back tomorrow for <b>+" + tomorrowReward().amount + " Bitcoin sats</b> (Day " + tomorrowReward().day + ")";
     } else {
       btn.style.display = "none";
       var tr = tomorrowReward();
-      nextEl.innerHTML = "Tomorrow: <b>+" + tr.amount + " sats</b> (Day " + tr.day + ") — next reward in <b>" + fmtCountdown(msToNextDay()) + "</b>";
+      nextEl.innerHTML = "Tomorrow: <b>+" + tr.amount + " Bitcoin sats</b> (Day " + tr.day + ") — next reward in <b>" + fmtCountdown(msToNextDay()) + "</b>";
     }
   }
   function grantDailyClaim(){
@@ -2123,8 +2123,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     } catch(e){}
     toast(res.milestone
-      ? "🔥 " + res.milestone + "-day streak! Day " + res.day + " reward: +" + res.amount + " sats"
-      : "🎁 Day " + res.day + " reward: +" + res.amount + " sats — come back tomorrow!");
+      ? "🔥 " + res.milestone + "-day streak! Day " + res.day + " reward: +" + res.amount + " Bitcoin sats"
+      : "🎁 Day " + res.day + " reward: +" + res.amount + " Bitcoin sats — come back tomorrow!");
     return res;
   }
 
@@ -2157,13 +2157,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     adState = { busy: false, timer: null, token: ++adSeq };
     var txt = adEl("sf-ad-text");
     if (txt) txt.textContent = anyNoAdsOwned()
-      ? "You own Remove Ads — claim your +" + DAILY_REWARDS[cd - 1] + " sats, no ad needed"
+      ? "You own Remove Ads — claim your +" + DAILY_REWARDS[cd - 1] + " Bitcoin sats, no ad needed"
       : (adsLive() && adProvider())
-      ? "Tap Watch — you'll go to the home page where the ad plays. Your +" + DAILY_REWARDS[cd - 1] + " sats are claimed only if an ad actually plays"
-      : "Watch a short ad to claim your +" + DAILY_REWARDS[cd - 1] + " sats";
+      ? "Tap Watch — you'll go to the home page where the ad plays. Your +" + DAILY_REWARDS[cd - 1] + " Bitcoin sats are claimed only if an ad actually plays"
+      : "Watch a short ad to claim your +" + DAILY_REWARDS[cd - 1] + " Bitcoin sats";
     var stage = adEl("sf-ad-stage"); if (stage) stage.style.display = "none";
     var watch = adEl("sf-ad-watch");
-    if (watch) { watch.disabled = false; watch.textContent = anyNoAdsOwned() ? "Claim +" + DAILY_REWARDS[cd - 1] + " sats" : "▶ Watch ad"; watch.style.display = "block"; }
+    if (watch) { watch.disabled = false; watch.textContent = anyNoAdsOwned() ? "Claim +" + DAILY_REWARDS[cd - 1] + " Bitcoin sats" : "▶ Watch ad"; watch.style.display = "block"; }
     adError("");
     var ov = adEl("sf-ad-overlay");
     if (ov) ov.style.display = "flex";
@@ -2408,7 +2408,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   (function announceDaily(){
     if (!dailyClaimable()) return;
     var cd = claimDay();
-    setTimeout(function(){ toast("🎁 Daily reward ready — tap ⚡ to claim +" + DAILY_REWARDS[cd - 1] + " sats!"); }, 800);
+    setTimeout(function(){ toast("🎁 Daily reward ready — tap ⚡ to claim +" + DAILY_REWARDS[cd - 1] + " Bitcoin sats!"); }, 800);
   })();
 
   // Premium state (per game — "this game only"): satsFamilyPremium_v1
@@ -2447,7 +2447,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function vipActive(g){ return premState(g).vipUntil > Date.now(); }
 
   // Apply server-verified entitlements. Merge/Block/Crush benefits are granted
-  // here (shared wallet buckets); Sats Rush benefits are granted by game.html,
+  // here (shared wallet buckets); Bitcoin Rush benefits are granted by game.html,
   // so here we only mirror its entitlement flags.
   function applyEntitlements(ent){
     if (!ent) return { changed: false, granted: [] };
@@ -2740,7 +2740,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (ov) ov.addEventListener("click", function(ev){ if (ev.target === ov) closePay(); });
   })();
 
-  // Earn sats: games call SatsFamilyEarn(points, game) on scoring events.
+  // Earn Bitcoin: games call SatsFamilyEarn(points, game) on scoring events.
   // Order: base points -> VIP 2x (that game only) -> balance taper -> daily cap.
   // Points past the cap do not bank into tomorrow.
   window.SatsFamilyEarn = function(pts, g){
@@ -2753,7 +2753,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (sats > 0) {
       var allowed = window.SatsFamilyCapTake(g, sats);
       if (allowed < sats) w.carry = 0;
-      if (allowed > 0) { w[g] = (w[g] || 0) + allowed; save(w); toast("⚡ +" + allowed + " sats"); render(); return; }
+      if (allowed > 0) { w[g] = (w[g] || 0) + allowed; save(w); toast("⚡ +" + allowed + " Bitcoin sats"); render(); return; }
     }
     save(w);
   };
@@ -2801,7 +2801,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var wdForm = document.getElementById("sf-wd-form");
   if (wdForm) wdForm.addEventListener("submit", function(ev){
     var w = load(), total = rushWallet() + w.merge + w.block + (w.crush || 0) + (w.boss || 0) + (w.kitchen || 0) + w.daily;
-    if (total < 1000) { ev.preventDefault(); toast("Minimum withdrawal is 1,000 sats — keep playing!"); }
+    if (total < 1000) { ev.preventDefault(); toast("Minimum withdrawal is 1,000 Bitcoin sats — keep playing!"); }
   });
   if (location.search.indexOf("withdrawal=sent") >= 0) setTimeout(function(){ toast("✅ Withdrawal request sent — we review and pay manually"); }, 600);
   if (location.search.indexOf("withdrawal=error") >= 0) setTimeout(function(){ toast("⚠️ Withdrawal request couldn't be sent — check your Lightning address and balance"); }, 600);

@@ -1,13 +1,13 @@
-# Sats Family
+# Play Games Earn Free Bitcoins
 
-Six free browser games with a shared sats wallet. Play, earn sats, withdraw from 1,000 sats (manual processing, 1-48 hours). Real sats are funded only by ad / in-app-purchase revenue.
+Six free browser games with a shared Bitcoin wallet. Play, earn Bitcoin, withdraw from 1,000 Bitcoin sats (manual processing, 1-48 hours). Real Bitcoin sats are funded only by ad / in-app-purchase revenue.
 
 ## Games
 - `index.html` — hub / landing page
-- `game.html` — Sats Rush
+- `game.html` — Bitcoin Rush
 - `merge-mania.html` — Merge Mania
 - `block-rush.html` — Block Rush
-- `sats-crush.html` — Sats Crush (match-3)
+- `sats-crush.html` — Bitcoin Crush (match-3)
 - `boss-is-coming.html` — Boss Is Coming!
 - `kitchen-chaos.html` — Kitchen Chaos
 - `privacy.html` — privacy policy
@@ -44,4 +44,4 @@ Names only — values live in Netlify / NOWPayments, never in this repo:
 4. Test end-to-end: open hub, play a game, daily claim (ad must show), open Upgrade panel, run one small real payment and confirm the unlock.
 5. Update social bios / video descriptions with the new site link.
 
-Note: player sats/usernames are stored in browser localStorage per origin, so balances on the old domain do not carry to the new one automatically.
+Note: player Bitcoin balances/usernames are stored in browser localStorage per origin, so balances on the old domain do not carry to the new one automatically.
