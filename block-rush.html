@@ -1,0 +1,2430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="monetag" content="c24d84e7f8d9e57964f7db35669c0c62">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Block Rush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF6E9;
+    --bg2:#FFEED6;
+    --panel:#FFFFFF;
+    --panel2:#FFF1DC;
+    --ink:#1C1917;
+    --muted:#78716C;
+    --line:#E7DDD0;
+    --board:#1C1917;
+    --board-cell:#2C2724;
+    --board-cell-empty:#292524;
+    --accent:#FF4D2E;
+    --accent2:#FFB020;
+    --teal:#0FB5A3;
+    --shadow:0 10px 30px rgba(28,25,23,.12);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121110;
+      --bg2:#1A1816;
+      --panel:#1E1B19;
+      --panel2:#262220;
+      --ink:#FAF7F2;
+      --muted:#A8A29E;
+      --line:#33302C;
+      --board:#0C0B0A;
+      --board-cell:#23201E;
+      --board-cell-empty:#1E1B19;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"DM Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(900px 500px at 15% -5%, var(--bg2) 0%, transparent 55%), var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, [role="button"]{ min-height:40px; }
+  .wrap{ max-width:560px; margin:0 auto; padding:14px 14px 28px; }
+  /* HUD */
+  .hud{ display:grid; grid-template-columns:1.2fr .9fr .9fr; gap:10px; margin-bottom:10px; }
+  .stat{ background:var(--panel); border:1.5px solid var(--line); border-radius:16px; padding:10px 12px 9px; box-shadow:var(--shadow); }
+  .stat label{ display:block; font-size:11px; letter-spacing:.12em; font-weight:800; color:var(--muted); text-transform:uppercase; }
+  .stat strong{ display:block; font-family:"Bricolage Grotesque", sans-serif; font-size:28px; line-height:1; font-weight:800; letter-spacing:-.02em; margin-top:2px; }
+  .stat.score strong{ color:var(--accent); font-size:32px; }
+  .stat small{ font-size:12px; font-weight:700; color:var(--muted); }
+  .flame{ color:#FF7A00; }
+  /* Quest */
+  .quest{ display:flex; gap:12px; align-items:center; background:var(--ink); color:var(--bg); border-radius:16px; padding:11px 13px; margin-bottom:12px; box-shadow:var(--shadow); }
+  @media (prefers-color-scheme: dark){ .quest{ background:#FAF7F2; color:#1C1917; } }
+  .quest-icon{ width:40px;height:40px; flex:0 0 40px; border-radius:11px; background:var(--accent); display:grid; place-items:center; font-size:20px; }
+  .quest-body{ flex:1; min-width:0; }
+  .quest-body b{ display:block; font-size:14px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .quest-body span{ font-size:12px; opacity:.75; font-weight:600; }
+  .quest-bar{ height:7px; background:rgba(128,128,128,.28); border-radius:99px; margin-top:7px; overflow:hidden; }
+  .quest-bar i{ display:block; height:100%; background:var(--accent2); border-radius:99px; transition:width .35s ease; width:0%; }
+  .quest-reward{ text-align:right; flex:0 0 auto; }
+  .quest-reward b{ font-family:"Bricolage Grotesque",sans-serif; font-size:18px; display:block; line-height:1; }
+  .quest-reward span{ font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
+  /* Board */
+  .board-wrap{ position:relative; background:var(--board); border-radius:22px; padding:10px; box-shadow:0 18px 40px rgba(0,0,0,.28); }
+  .board{ display:grid; grid-template-columns:repeat(8,1fr); gap:5px; aspect-ratio:1/1; touch-action:none; position:relative; }
+  .cell{ border-radius:22%; background:var(--board-cell-empty); position:relative; transition:transform .12s ease, background .12s ease, opacity .18s ease; }
+  .cell.filled{ box-shadow: inset 0 -5px 0 rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.28); }
+  .cell.preview-ok{ outline:3px solid rgba(255,255,255,.92); outline-offset:-3px; filter:brightness(1.18); }
+  .cell.preview-bad{ outline:3px solid rgba(255,60,40,.9); outline-offset:-3px; }
+  .cell.clearing{ animation:pop .28s ease forwards; }
+  @keyframes pop{ 0%{transform:scale(1)} 45%{transform:scale(1.18)} 100%{transform:scale(0); opacity:0} }
+  .cell.just-placed{ animation:place .18s ease; }
+  @keyframes place{ 0%{transform:scale(1.15,.8)} 55%{transform:scale(.93,1.07)} 100%{transform:scale(1,1)} }
+  .cell{ position:relative; }
+  .cell.clearing::after{ content:""; position:absolute; inset:0; background:#fff; border-radius:inherit; animation:cellFlash .28s ease forwards; }
+  @keyframes cellFlash{ from{opacity:.85} to{opacity:0} }
+  .flame{ display:inline-block; }
+  .flame-on{ animation:flameFlick .5s ease-in-out infinite alternate; }
+  @keyframes flameFlick{ from{transform:scale(1) rotate(-4deg)} to{transform:scale(1.25) rotate(4deg)} }
+  @media (prefers-reduced-motion: reduce){ .cell.clearing::after, .flame-on{ animation:none; } }
+  /* Combo toast */
+  .toast{ position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) scale(.8); background:var(--accent); color:#fff; font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:26px; padding:10px 18px; border-radius:99px; box-shadow:0 12px 30px rgba(0,0,0,.35); opacity:0; pointer-events:none; z-index:5; white-space:nowrap; }
+  .toast.show{ animation:toastIn 1s ease forwards; }
+  @keyframes toastIn{ 0%{opacity:0; transform:translate(-50%,-38%) scale(.7) rotate(-3deg)} 18%{opacity:1; transform:translate(-50%,-50%) scale(1.06) rotate(1deg)} 30%{transform:translate(-50%,-50%) scale(1)} 78%{opacity:1} 100%{opacity:0; transform:translate(-50%,-62%) scale(.96)} }
+  /* Particles */
+  .particle{ position:absolute; width:9px; height:9px; border-radius:3px; pointer-events:none; z-index:6; }
+  /* Tray */
+  .tray-head{ display:flex; justify-content:space-between; align-items:center; margin:16px 2px 8px; }
+  .tray-head b{ font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .tray-head span{ font-size:13px; font-weight:700; color:var(--muted); }
+  .tray{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .slot{ background:var(--panel); border:1.5px solid var(--line); border-radius:18px; min-height:108px; display:grid; place-items:center; padding:10px; box-shadow:var(--shadow); position:relative; }
+  .slot.used{ opacity:.28; }
+  .slot.selected{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,77,46,.22), var(--shadow); }
+  .slot.no-fit{ opacity:.38; filter:grayscale(.7); }
+  .piece{ display:grid; gap:3px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; padding:6px; border-radius:12px; }
+  .piece:active{ cursor:grabbing; }
+  .p-cell{ width:22px; height:22px; border-radius:6px; }
+  .p-cell.on{ box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), inset 0 2px 0 rgba(255,255,255,.3); }
+  .p-cell.off{ background:transparent !important; box-shadow:none; }
+  @media (max-width:380px){ .p-cell{ width:19px; height:19px; } .slot{ min-height:96px; } }
+  /* Drag ghost */
+  .ghost{ position:fixed; z-index:50; pointer-events:none; display:grid; gap:4px; opacity:.96; filter:drop-shadow(0 14px 18px rgba(0,0,0,.35)); transform:translate(-50%,-58%) scale(1.12); }
+  .ghost .p-cell{ width:var(--ghost-cell,34px); height:var(--ghost-cell,34px); border-radius:7px; }
+  /* Controls */
+  .controls{ display:flex; gap:9px; margin-top:14px; flex-wrap:wrap; }
+  .btn{ flex:1 1 auto; border:0; border-radius:13px; padding:11px 14px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; }
+  .btn-primary{ background:var(--accent); color:#fff; box-shadow:0 8px 20px rgba(255,77,46,.32); }
+  .btn-primary:active{ transform:scale(.98); }
+  .btn-ghost{ background:var(--panel); color:var(--ink); border:1.5px solid var(--line); }
+  .btn-ghost:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn-icon{ flex:0 0 48px; padding:11px 0; }
+  /* How to */
+  details.how{ margin-top:14px; background:var(--panel); border:1.5px solid var(--line); border-radius:16px; padding:4px 14px; }
+  details.how summary{ font-weight:800; font-size:14px; padding:10px 0; cursor:pointer; min-height:40px; display:flex; align-items:center; }
+  details.how p, details.how li{ font-size:14px; line-height:1.55; color:var(--muted); font-weight:500; }
+  details.how ul{ margin:6px 0 12px; padding-left:18px; }
+  details.how b{ color:var(--ink); }
+  /* Game over */
+  .overlay{ position:absolute; inset:0; background:rgba(12,10,9,.82); backdrop-filter:blur(3px); border-radius:22px; display:none; place-items:center; z-index:10; padding:20px; text-align:center; }
+  .overlay.show{ display:grid; }
+  .overlay-card{ color:#fff; max-width:320px; }
+  .overlay-card .kicker{ font-size:12px; letter-spacing:.16em; font-weight:900; text-transform:uppercase; color:var(--accent2); }
+  .overlay-card h2{ font-family:"Bricolage Grotesque",sans-serif; font-size:42px; margin:6px 0 4px; line-height:.95; letter-spacing:-.02em; }
+  .overlay-card p{ margin:0 0 6px; opacity:.85; font-weight:600; font-size:15px; line-height:1.45; }
+  .final-score{ font-family:"Bricolage Grotesque",sans-serif; font-size:56px; font-weight:800; line-height:1; margin:12px 0 2px; }
+  .final-stats{ display:flex; gap:18px; justify-content:center; font-size:13px; font-weight:700; opacity:.9; margin-bottom:18px; }
+  .overlay-card .btn{ width:100%; }
+  .new-best{ display:inline-block; background:var(--accent2); color:#1C1917; font-weight:900; font-size:12px; letter-spacing:.06em; padding:5px 10px; border-radius:99px; text-transform:uppercase; margin-top:8px; }
+  .hint-line{ text-align:center; font-size:13px; font-weight:600; color:var(--muted); margin-top:12px; min-height:18px; }
+  @media (prefers-reduced-motion: reduce){
+    .cell.clearing, .cell.just-placed, .toast.show{ animation-duration:.01s; }
+    *{ transition-duration:.01s !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HUD -->
+  <div class="hud" aria-label="Score">
+    <div class="stat score"><label>Score</label><strong id="score">0</strong></div>
+    <div class="stat"><label>Best</label><strong id="best">0</strong><small id="bestNote">this session</small></div>
+    <div class="stat"><label>Streak</label><strong><span class="flame" id="flame">·</span> <span id="streak">×1</span></strong><small id="linesLabel">0 lines</small></div>
+  </div>
+
+  <!-- Quest -->
+  <div class="quest" aria-label="Current quest">
+    <div class="quest-icon" id="questIcon">◎</div>
+    <div class="quest-body">
+      <b id="questTitle">Clear 3 lines</b>
+      <span id="questSub">Quest 1 — finish it for a bonus</span>
+      <div class="quest-bar"><i id="questBar"></i></div>
+    </div>
+    <div class="quest-reward"><b id="questReward">+50</b><span>bonus</span></div>
+  </div>
+
+  <!-- Board -->
+  <div class="board-wrap" id="boardWrap">
+    <div class="board" id="board" aria-label="8 by 8 block board"></div>
+    <div class="toast" id="toast">COMBO ×2 🔥</div>
+    <div class="overlay" id="overlay">
+      <div class="overlay-card">
+        <div class="kicker">No moves left</div>
+        <h2>Board jammed!</h2>
+        <p>Every great run ends in a traffic jam. One more?</p>
+        <div class="final-score" id="finalScore">0</div>
+        <div id="newBestWrap"></div>
+        <div class="final-stats"><span id="finalLines">0 lines</span><span id="finalCombo">Best combo ×1</span><span id="finalQuests">0 quests</span></div>
+        <button class="btn btn-primary" id="againBtn" type="button">▶ &nbsp;Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-line" id="hint">Drag a piece onto the board — or tap a piece, then tap the board.</div>
+
+  <!-- Tray -->
+  <div class="tray-head"><b>Your pieces</b><span id="trayNote">3 fresh pieces every round</span></div>
+  <div class="tray" id="tray"></div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn btn-primary" id="newBtn" type="button">↻ New game</button>
+    <button class="btn btn-ghost" id="undoBtn" type="button" disabled>↩ Undo</button>
+    <button class="btn btn-ghost btn-icon" id="soundBtn" type="button" aria-label="Toggle sound">🔊</button>
+  </div>
+
+  <!-- Premium (this game only) -->
+  <style>
+    .sf-premium{ margin-top:14px; }
+    .sf-premium h2{ font-family:"Bricolage Grotesque",sans-serif; font-size:19px; font-weight:800; margin:0 0 8px; }
+    .sf-premium-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    @media (max-width:480px){ .sf-premium-grid{ grid-template-columns:1fr; } }
+    .sf-premium-card{ background:var(--panel); border:1.5px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:12px; display:flex; flex-direction:column; gap:8px; }
+    .sf-premium-card b{ font-family:"Bricolage Grotesque",sans-serif; font-size:15px; }
+    .sf-premium-card p{ margin:0; font-size:13px; color:var(--muted); font-weight:600; flex:1; }
+    .sf-premium-card small{ font-size:12px; font-weight:700; color:var(--teal); min-height:14px; }
+    .sf-premium-card .btn{ width:100%; flex:0 0 auto; }
+  </style>
+  <section class="sf-premium" aria-label="Premium">
+    <h2>Premium — this game only</h2>
+    <div class="sf-premium-grid">
+      <div class="sf-premium-card">
+        <b>🎁 Starter Pack · $0.99</b>
+        <p>+500 sats credited to your Block Rush bonus balance. One per player. Block Rush only.</p>
+        <button class="btn btn-primary" id="brBuyStarter" type="button">Buy — pay with crypto</button>
+        <button class="btn btn-ghost" id="brCheckStarter" type="button">Check payment</button>
+        <small id="brStarterState"></small>
+      </div>
+      <div class="sf-premium-card">
+        <b>👑 VIP · $4.99 / 30 days</b>
+        <p>2× sats earn rate in Block Rush for 30 days — up to 2 sats per 100 points. Block Rush only.</p>
+        <button class="btn btn-primary" id="brBuyVip" type="button">Buy — pay with crypto</button>
+        <button class="btn btn-ghost" id="brCheckVip" type="button">Check payment</button>
+        <small id="brVipState"></small>
+      </div>
+    </div>
+  </section>
+
+  <details class="how">
+    <summary>How to play — 30 seconds</summary>
+    <ul>
+      <li><b>Drag</b> (or tap, then tap) a piece onto the 8×8 board.</li>
+      <li>Fill a full <b>row or column</b> to blast it clear and score.</li>
+      <li>Clear lines on <b>back-to-back moves</b> to build your streak — streak ×3 pays triple line points.</li>
+      <li>Finish <b>quests</b> for bonus points. Quests keep coming, harder each time.</li>
+      <li>The run ends when <b>none</b> of your 3 pieces fits anywhere. Plan ahead — corners are gold.</li>
+    </ul>
+    <p>Scoring: 1 point per block placed · 10 points per line × streak multiplier · quest bonuses on top.</p>
+  </details>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+var SIZE = 8;
+var COLORS = ["#FF4D2E","#0FB5A3","#FFB020","#3E7BFA","#7AC74F","#FF6FA5","#FF7A29"];
+/* Shape library: cells as [row,col]. Bigger + awkward shapes appear more as score grows. */
+var SHAPES = [
+  {c:[[0,0]], w:2},
+  {c:[[0,0],[0,1]], w:5},
+  {c:[[0,0],[1,0]], w:5},
+  {c:[[0,0],[0,1],[0,2]], w:6},
+  {c:[[0,0],[1,0],[2,0]], w:6},
+  {c:[[0,0],[0,1],[0,2],[0,3]], w:4},
+  {c:[[0,0],[1,0],[2,0],[3,0]], w:4},
+  {c:[[0,0],[0,1],[0,2],[0,3],[0,4]], w:2},
+  {c:[[0,0],[1,0],[2,0],[3,0],[4,0]], w:2},
+  {c:[[0,0],[0,1],[1,0],[1,1]], w:7},
+  {c:[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]], w:3},
+  {c:[[0,0],[1,0],[1,1]], w:6},
+  {c:[[0,0],[0,1],[1,1]], w:6},
+  {c:[[0,0],[0,1],[1,0]], w:6},
+  {c:[[0,0],[1,0],[1,1]], w:0}, /* dup guard removed by weight 0 */
+  {c:[[0,0],[1,0],[2,0],[2,1]], w:5},
+  {c:[[0,0],[0,1],[1,1],[2,1]], w:5},
+  {c:[[0,0],[1,0],[2,0],[2,1],[2,2]], w:3},
+  {c:[[0,0],[0,1],[0,2],[1,0],[2,0]], w:3},
+  {c:[[0,0],[0,1],[0,2],[1,1]], w:4},
+  {c:[[0,1],[1,0],[1,1],[1,2]], w:4},
+  {c:[[0,0],[0,1],[1,1],[1,2]], w:3},
+  {c:[[0,1],[0,2],[1,0],[1,1]], w:3},
+  {c:[[0,0],[1,0],[1,1],[2,1]], w:3},
+  {c:[[0,0],[0,1],[1,0],[1,1],[0,2]], w:2},
+  {c:[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2]], w:1},
+  {c:[[0,0],[0,1],[1,0]], w:5}
+];
+SHAPES = SHAPES.filter(function(s){ return s.w > 0; });
+
+var boardEl = document.getElementById('board');
+var trayEl = document.getElementById('tray');
+var wrapEl = document.getElementById('boardWrap');
+var toastEl = document.getElementById('toast');
+var overlayEl = document.getElementById('overlay');
+var hintEl = document.getElementById('hint');
+
+var board, tray, score, best = 0, streak, bestCombo, totalLines, moves, questsDone, soundOn = true;
+var selected = -1;
+var undoSnapshot = null;
+var audioCtx = null;
+
+/* ---------- Quests ---------- */
+var questPool = [
+  {icon:'◎', make:function(n){ return {title:'Clear '+(3+n*2)+' lines', type:'lines', target:3+n*2, reward:50+n*40}; }},
+  {icon:'⚡', make:function(n){ return {title:'Reach a ×'+(2+Math.min(n,3))+' streak', type:'streak', target:2+Math.min(n,3), reward:60+n*40}; }},
+  {icon:'▦', make:function(n){ return {title:'Place '+(25+n*15)+' blocks', type:'blocks', target:25+n*15, reward:50+n*35}; }},
+  {icon:'★', make:function(n){ return {title:'Score '+(400+n*350)+' points', type:'score', target:400+n*350, reward:75+n*50}; }},
+  {icon:'✦', make:function(n){ return {title:'Clear '+(2+Math.floor(n/2))+' lines in one move', type:'multiline', target:2+Math.floor(n/2), reward:80+n*50}; }}
+];
+var quest = null, questIdx = 0, questProgressBase = {lines:0, blocks:0, score:0};
+var blocksPlacedTotal = 0;
+
+function newQuest(){
+  var gen = questPool[questIdx % questPool.length];
+  quest = gen.make(Math.floor(questIdx / 1));
+  questProgressBase = { lines: totalLines, blocks: blocksPlacedTotal, score: score };
+  document.getElementById('questIcon').textContent = quest.icon;
+  document.getElementById('questTitle').textContent = quest.title;
+  document.getElementById('questSub').textContent = 'Quest ' + (questIdx + 1) + ' — finish it for a bonus';
+  document.getElementById('questReward').textContent = '+' + quest.reward;
+  updateQuestBar(0);
+}
+function questProgress(){
+  if(!quest) return 0;
+  if(quest.type==='lines') return totalLines - questProgressBase.lines;
+  if(quest.type==='blocks') return blocksPlacedTotal - questProgressBase.blocks;
+  if(quest.type==='score') return score - questProgressBase.score;
+  if(quest.type==='streak') return streak;
+  if(quest.type==='multiline') return 0; /* event-driven */
+  return 0;
+}
+function updateQuestBar(){
+  var p = questProgress();
+  var pct = Math.max(0, Math.min(100, (p / quest.target) * 100));
+  document.getElementById('questBar').style.width = pct + '%';
+}
+function checkQuest(eventLines){
+  if(!quest) return;
+  var done = false;
+  if(quest.type==='multiline'){ done = eventLines >= quest.target; }
+  else { done = questProgress() >= quest.target; }
+  if(done){
+    score += quest.reward; if(window.SatsFamilyEarn) SatsFamilyEarn(quest.reward,"block");
+    questsDone++;
+    showToast('QUEST DONE  +' + quest.reward + ' 🎉');
+    sfx('quest');
+    var Fq = fx(); if(Fq) Fq.floatText(document.getElementById('questReward'), '+' + quest.reward, { big: true });
+    questIdx++;
+    newQuest();
+    // Ad break at the quest-complete moment (after the celebration toast).
+    if(window.SatsFamilyShowInterstitial) SatsFamilyShowInterstitial();
+  }
+  updateQuestBar();
+}
+
+/* ---------- Audio (synthesised, no files) ---------- */
+function ac(){
+  if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+  return audioCtx;
+}
+function snd(name, opts){ if(!soundOn) return; try{ if(window.SatsFamilySound) SatsFamilySound.play(name, opts); }catch(e){} }
+function fx(){ return window.SatsFamilyFX || null; }
+function tone(freq, t, dur, type, vol){
+  if(!soundOn) return;
+  if(window.SatsFamilySound){ SatsFamilySound.tone(freq, dur || 0.12, type, vol, t); return; }
+  var ctx = ac(); if(!ctx) return;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'triangle'; o.frequency.value = freq;
+  var start = ctx.currentTime + (t || 0);
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(vol || 0.12, start + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + (dur || 0.12));
+  o.connect(g); g.connect(ctx.destination);
+  o.start(start); o.stop(start + (dur || 0.12) + 0.05);
+}
+function sfx(kind){
+  if(kind==='place'){ tone(240,0,.09,'triangle',.14); tone(360,.04,.08,'triangle',.08); }
+  else if(kind==='clear'){ tone(523,0,.12,'triangle',.14); tone(659,.06,.12,'triangle',.14); tone(784,.12,.16,'triangle',.14); }
+  else if(kind==='combo'){ tone(659,0,.1,'square',.08); tone(880,.07,.14,'square',.08); tone(1175,.14,.18,'square',.07); }
+  else if(kind==='quest'){ tone(784,0,.12,'triangle',.13); tone(988,.08,.12,'triangle',.13); tone(1319,.16,.22,'triangle',.13); }
+  else if(kind==='over'){ tone(392,0,.18,'triangle',.12); tone(330,.16,.18,'triangle',.12); tone(262,.32,.3,'triangle',.12); }
+  else if(kind==='pick'){ tone(440,0,.05,'sine',.07); }
+  else if(kind==='bad'){ tone(160,0,.12,'sawtooth',.06); }
+}
+
+/* ---------- Game state ---------- */
+function emptyBoard(){ var b=[]; for(var r=0;r<SIZE;r++){ b.push(new Array(SIZE).fill(-1)); } return b; }
+function randomPiece(){
+  var total = 0, i;
+  for(i=0;i<SHAPES.length;i++) total += SHAPES[i].w;
+  var roll = Math.random()*total, shape = SHAPES[0];
+  for(i=0;i<SHAPES.length;i++){ roll -= SHAPES[i].w; if(roll<=0){ shape = SHAPES[i]; break; } }
+  return { cells: shape.c, color: Math.floor(Math.random()*COLORS.length), used:false };
+}
+function newTray(){ tray = [randomPiece(), randomPiece(), randomPiece()]; }
+function reset(){
+  board = emptyBoard(); score = 0; streak = 0; bestCombo = 1; totalLines = 0; moves = 0; questsDone = 0; blocksPlacedTotal = 0; questIdx = 0;
+  selected = -1; undoSnapshot = null;
+  newTray(); newQuest();
+  overlayEl.classList.remove('show');
+  document.getElementById('undoBtn').disabled = true;
+  hintEl.textContent = 'Drag a piece onto the board — or tap a piece, then tap the board.';
+  renderAll();
+}
+
+/* ---------- Geometry ---------- */
+function dims(piece){ var h=0,w=0; piece.cells.forEach(function(c){ h=Math.max(h,c[0]+1); w=Math.max(w,c[1]+1); }); return {h:h,w:w}; }
+function canPlace(piece, ar, ac_){
+  for(var i=0;i<piece.cells.length;i++){
+    var r = ar + piece.cells[i][0], c = ac_ + piece.cells[i][1];
+    if(r<0||r>=SIZE||c<0||c>=SIZE||board[r][c]!==-1) return false;
+  }
+  return true;
+}
+function fitsAnywhere(piece){
+  var d = dims(piece);
+  for(var r=0;r<=SIZE-d.h;r++) for(var c=0;c<=SIZE-d.w;c++) if(canPlace(piece,r,c)) return true;
+  return false;
+}
+
+/* ---------- Rendering ---------- */
+function buildBoardDOM(){
+  boardEl.innerHTML = '';
+  for(var r=0;r<SIZE;r++) for(var c=0;c<SIZE;c++){
+    var d = document.createElement('div');
+    d.className = 'cell'; d.dataset.r = r; d.dataset.c = c;
+    boardEl.appendChild(d);
+  }
+}
+function renderBoard(justPlaced){
+  var cells = boardEl.children;
+  for(var r=0;r<SIZE;r++) for(var c=0;c<SIZE;c++){
+    var el = cells[r*SIZE+c], v = board[r][c];
+    el.classList.remove('preview-ok','preview-bad');
+    if(v===-1){ el.className='cell'; el.style.background=''; }
+    else{
+      el.className = 'cell filled' + (justPlaced && justPlaced[r+','+c] ? ' just-placed' : '');
+      el.style.background = COLORS[v];
+    }
+  }
+}
+function pieceEl(piece, ghostCell){
+  var d = dims(piece);
+  var el = document.createElement('div');
+  el.className = 'piece';
+  el.style.gridTemplateColumns = 'repeat(' + d.w + ', 1fr)';
+  var map = {};
+  piece.cells.forEach(function(cc){ map[cc[0]+','+cc[1]] = true; });
+  for(var r=0;r<d.h;r++) for(var c=0;c<d.w;c++){
+    var s = document.createElement('div');
+    var on = !!map[r+','+c];
+    s.className = 'p-cell ' + (on ? 'on' : 'off');
+    if(on) s.style.background = COLORS[piece.color];
+    el.appendChild(s);
+  }
+  return el;
+}
+function renderTray(){
+  trayEl.innerHTML = '';
+  tray.forEach(function(piece, i){
+    var slot = document.createElement('div');
+    slot.className = 'slot' + (piece.used ? ' used' : '') + (selected===i ? ' selected' : '') + (!piece.used && !fitsAnywhere(piece) ? ' no-fit' : '');
+    if(!piece.used){
+      var p = pieceEl(piece);
+      p.dataset.idx = i;
+      slot.appendChild(p);
+    } else {
+      slot.innerHTML = '<span style="font-size:22px;opacity:.5">✓</span>';
+    }
+    trayEl.appendChild(slot);
+  });
+  var left = tray.filter(function(p){return !p.used;}).length;
+  document.getElementById('trayNote').textContent = left === 0 ? 'Fresh pieces incoming…' : left + (left===1 ? ' piece' : ' pieces') + ' left this round';
+}
+function renderHUD(){
+  document.getElementById('score').textContent = score.toLocaleString();
+  document.getElementById('best').textContent = best.toLocaleString();
+  document.getElementById('streak').textContent = '×' + Math.max(1, streak);
+  var flameEl = document.getElementById('flame');
+  flameEl.textContent = streak >= 3 ? '🔥' : (streak === 2 ? '✦' : '·');
+  flameEl.classList.toggle('flame-on', streak >= 3);
+  document.getElementById('linesLabel').textContent = totalLines + (totalLines===1 ? ' line' : ' lines') + ' cleared';
+}
+function renderAll(){ renderBoard(); renderTray(); renderHUD(); updateQuestBar(); }
+
+/* ---------- Toast & particles ---------- */
+var toastTimer = null;
+function showToast(text){
+  toastEl.textContent = text;
+  toastEl.classList.remove('show');
+  void toastEl.offsetWidth;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1050);
+}
+function burst(cellsList){
+  var wrapRect = wrapEl.getBoundingClientRect();
+  cellsList.slice(0, 14).forEach(function(rc, i){
+    var cellEl = boardEl.children[rc[0]*SIZE+rc[1]];
+    if(!cellEl) return;
+    var cr = cellEl.getBoundingClientRect();
+    var p = document.createElement('div');
+    p.className = 'particle';
+    p.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
+    p.style.left = (cr.left - wrapRect.left + cr.width/2) + 'px';
+    p.style.top = (cr.top - wrapRect.top + cr.height/2) + 'px';
+    wrapEl.appendChild(p);
+    var ang = Math.random()*Math.PI*2, dist = 34 + Math.random()*46;
+    var dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 22;
+    p.animate([
+      { transform:'translate(0,0) rotate(0deg)', opacity:1 },
+      { transform:'translate('+dx+'px,'+dy+'px) rotate('+(Math.random()*260-130)+'deg)', opacity:0 }
+    ], { duration: 480 + Math.random()*220, easing:'cubic-bezier(.2,.8,.3,1)' }).onfinish = function(){ p.remove(); };
+  });
+}
+
+/* ---------- Placement ---------- */
+function snapshot(){
+  return {
+    board: board.map(function(row){ return row.slice(); }),
+    tray: tray.map(function(p){ return {cells:p.cells, color:p.color, used:p.used}; }),
+    score: score, streak: streak, totalLines: totalLines, moves: moves, blocks: blocksPlacedTotal
+  };
+}
+function placePiece(idx, ar, ac_){
+  var piece = tray[idx];
+  if(piece.used || !canPlace(piece, ar, ac_)) { sfx('bad'); return false; }
+  undoSnapshot = snapshot();
+  document.getElementById('undoBtn').disabled = false;
+
+  var just = {};
+  piece.cells.forEach(function(cc){ board[ar+cc[0]][ac_+cc[1]] = piece.color; just[(ar+cc[0])+','+(ac_+cc[1])] = true; });
+  piece.used = true;
+  moves++;
+  blocksPlacedTotal += piece.cells.length;
+  score += piece.cells.length;
+  sfx('place');
+  renderBoard(just); renderTray(); renderHUD();
+
+  /* line clears */
+  var fullRows = [], fullCols = [], r, c, full;
+  for(r=0;r<SIZE;r++){ full = true; for(c=0;c<SIZE;c++) if(board[r][c]===-1){ full=false; break; } if(full) fullRows.push(r); }
+  for(c=0;c<SIZE;c++){ full = true; for(r=0;r<SIZE;r++) if(board[r][c]===-1){ full=false; break; } if(full) fullCols.push(c); }
+  var cleared = fullRows.length + fullCols.length;
+
+  if(cleared > 0){
+    streak++;
+    bestCombo = Math.max(bestCombo, streak);
+    var mult = Math.max(1, streak);
+    var pts = cleared * 10 * mult + (cleared > 1 ? (cleared-1) * 15 * mult : 0);
+    var clearCells = [];
+    fullRows.forEach(function(rr){ for(var cc=0;cc<SIZE;cc++) clearCells.push([rr,cc]); });
+    fullCols.forEach(function(cc){ for(var rr=0;rr<SIZE;rr++) clearCells.push([rr,cc]); });
+    clearCells.forEach(function(rc){ var el = boardEl.children[rc[0]*SIZE+rc[1]]; if(el) el.classList.add('clearing'); });
+    burst(clearCells);
+    sfx(cleared > 1 || streak >= 2 ? 'combo' : 'clear');
+    snd('whoosh');
+    if(streak >= 3) snd('streak', { n: streak });
+    var Fc = fx();
+    if(Fc){
+      if(cleared > 1 || streak >= 3) Fc.shake(wrapEl, cleared > 2);
+      var cent = clearCells[Math.floor(clearCells.length / 2)];
+      var centEl = boardEl.children[cent[0]*SIZE+cent[1]];
+      if(centEl) Fc.floatText(centEl, '+' + pts, { big: cleared > 1 || streak >= 2 });
+    }
+    if(streak >= 2) showToast('STREAK ×' + streak + '  +' + pts + ' 🔥');
+    else if(cleared > 1) showToast(cleared + ' LINES!  +' + pts + ' 💥');
+    setTimeout(function(){
+      fullRows.forEach(function(rr){ for(var cc=0;cc<SIZE;cc++) board[rr][cc] = -1; });
+      fullCols.forEach(function(cc){ for(var rr=0;rr<SIZE;rr++) board[rr][cc] = -1; });
+      score += pts; if(window.SatsFamilyEarn) SatsFamilyEarn(pts,"block");
+      totalLines += cleared;
+      afterMove(cleared);
+    }, 240);
+  } else {
+    streak = 0;
+    afterMove(0);
+  }
+  return true;
+}
+function afterMove(clearedThisMove){
+  if(tray.every(function(p){ return p.used; })){ newTray(); }
+  selected = -1;
+  renderAll();
+  checkQuest(clearedThisMove);
+  renderHUD();
+  if(score > best){ best = score; }
+  renderHUD();
+  /* game over? */
+  var anyFit = tray.some(function(p){ return !p.used && fitsAnywhere(p); });
+  if(!anyFit){
+    setTimeout(gameOver, 350);
+  } else {
+    var stuck = tray.filter(function(p){ return !p.used && !fitsAnywhere(p); }).length;
+    if(stuck > 0) hintEl.textContent = stuck + (stuck===1 ? ' piece doesn’t' : ' pieces don’t') + ' fit right now — clear some space!';
+    else hintEl.textContent = 'Drag a piece onto the board — or tap a piece, then tap the board.';
+  }
+}
+function gameOver(){
+  var isBest = score >= best && score > 0;
+  if(isBest) snd('newbest'); else sfx('over');
+  if(score > best) best = score;
+  document.getElementById('finalScore').textContent = score.toLocaleString();
+  document.getElementById('finalLines').textContent = totalLines + ' lines';
+  document.getElementById('finalCombo').textContent = 'Best streak ×' + Math.max(1, bestCombo);
+  document.getElementById('finalQuests').textContent = questsDone + (questsDone===1 ? ' quest' : ' quests');
+  document.getElementById('newBestWrap').innerHTML = (score >= best && score > 0) ? '<span class="new-best">★ New session best</span>' : '';
+  overlayEl.classList.add('show');
+  if(isBest){
+    var Fg = fx();
+    if(Fg){
+      Fg.countUp(document.getElementById('finalScore'), 0, score, 900);
+      var wr = wrapEl.getBoundingClientRect();
+      Fg.confetti(wr.left + wr.width/2, wr.top + wr.height/2, 36);
+    }
+  }
+  renderHUD();
+  // Ad break once the game-over panel + score count-up have had their moment
+  // (skipped if the player already undid / restarted).
+  setTimeout(function(){ if(overlayEl.classList.contains('show') && window.SatsFamilyShowInterstitial) SatsFamilyShowInterstitial(); }, 1100);
+}
+
+/* ---------- Undo ---------- */
+document.getElementById('undoBtn').addEventListener('click', function(){
+  if(!undoSnapshot) return;
+  board = undoSnapshot.board; tray = undoSnapshot.tray; score = undoSnapshot.score;
+  streak = undoSnapshot.streak; totalLines = undoSnapshot.totalLines; moves = undoSnapshot.moves; blocksPlacedTotal = undoSnapshot.blocks;
+  undoSnapshot = null;
+  this.disabled = true;
+  selected = -1;
+  overlayEl.classList.remove('show');
+  renderAll();
+  hintEl.textContent = 'Undone. Make it count!';
+});
+
+/* ---------- Drag & tap input ---------- */
+var drag = null;
+function boardAnchor(clientX, clientY, piece){
+  var rect = boardEl.getBoundingClientRect();
+  var cell = rect.width / SIZE;
+  var d = dims(piece);
+  var ac_ = Math.round((clientX - rect.left) / cell - d.w / 2);
+  var ar = Math.round((clientY - rect.top) / cell - d.h / 2);
+  return { r: ar, c: ac_, inside: clientX >= rect.left - cell && clientX <= rect.right + cell && clientY >= rect.top - cell && clientY <= rect.bottom + cell };
+}
+function paintPreview(piece, ar, ac_, ok){
+  renderBoard();
+  piece.cells.forEach(function(cc){
+    var r = ar + cc[0], c = ac_ + cc[1];
+    if(r<0||r>=SIZE||c<0||c>=SIZE) return;
+    var el = boardEl.children[r*SIZE+c];
+    el.style.background = COLORS[piece.color];
+    el.classList.add(ok ? 'preview-ok' : 'preview-bad');
+  });
+}
+trayEl.addEventListener('pointerdown', function(e){
+  var pEl = e.target.closest('.piece');
+  if(!pEl) return;
+  var idx = parseInt(pEl.dataset.idx, 10);
+  var piece = tray[idx];
+  if(!piece || piece.used) return;
+  ac();
+  e.preventDefault();
+  selected = idx; renderTray(); sfx('pick');
+  var ghost = pieceEl(piece);
+  ghost.classList.add('ghost');
+  var cellSize = Math.max(26, boardEl.getBoundingClientRect().width / SIZE - 5);
+  ghost.style.setProperty('--ghost-cell', cellSize + 'px');
+  ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+  document.body.appendChild(ghost);
+  drag = { idx: idx, ghost: ghost, x: e.clientX, y: e.clientY, moved: false, anchor: null, ok: false };
+});
+window.addEventListener('pointermove', function(e){
+  if(!drag) return;
+  var piece = tray[drag.idx];
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  if(Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
+  var a = boardAnchor(e.clientX, e.clientY, piece);
+  drag.anchor = a;
+  if(a.inside){
+    drag.ok = canPlace(piece, a.r, a.c);
+    paintPreview(piece, a.r, a.c, drag.ok);
+  } else { drag.ok = false; renderBoard(); }
+});
+window.addEventListener('pointerup', function(e){
+  if(!drag) return;
+  var d = drag; drag = null;
+  d.ghost.remove();
+  renderBoard();
+  if(d.moved){
+    if(d.ok && d.anchor){ placePiece(d.idx, d.anchor.r, d.anchor.c); selected = -1; }
+    else { selected = d.idx; }
+    renderTray();
+  }
+  /* if it was a simple tap, selection stays for tap-to-place */
+});
+boardEl.addEventListener('pointerdown', function(e){
+  if(selected < 0) return;
+  var cellEl = e.target.closest('.cell');
+  if(!cellEl) return;
+  var piece = tray[selected];
+  if(!piece || piece.used) return;
+  var d = dims(piece);
+  var r = parseInt(cellEl.dataset.r, 10) - Math.floor(d.h/2);
+  var c = parseInt(cellEl.dataset.c, 10) - Math.floor(d.w/2);
+  /* try the tapped anchor, then nearby anchors, so taps feel forgiving */
+  var tries = [[r,c],[r-0,c],[r,c-0]];
+  var placed = false;
+  for(var i=0;i<tries.length && !placed;i++){ if(canPlace(piece, tries[i][0], tries[i][1])){ placed = placePiece(selected, tries[i][0], tries[i][1]); } }
+  if(!placed){
+    /* scan: if the piece fits with its top-left exactly on the tapped cell, use that */
+    if(canPlace(piece, parseInt(cellEl.dataset.r,10), parseInt(cellEl.dataset.c,10))){ placed = placePiece(selected, parseInt(cellEl.dataset.r,10), parseInt(cellEl.dataset.c,10)); }
+  }
+  if(placed){ selected = -1; renderTray(); }
+  else { sfx('bad'); hintEl.textContent = 'That piece doesn’t fit there — try another spot.'; }
+});
+
+/* ---------- Controls ---------- */
+document.getElementById('newBtn').addEventListener('click', function(){ sfx('pick'); reset(); });
+document.getElementById('againBtn').addEventListener('click', function(){ reset(); });
+document.getElementById('soundBtn').addEventListener('click', function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? '🔊' : '🔇';
+  try{ if(window.SatsFamilySound) SatsFamilySound.setMuted(!soundOn); else if(soundOn) sfx('pick'); }catch(e){}
+});
+
+/* ---------- Init ---------- */
+buildBoardDOM();
+reset();
+/* Sats Family: restore saved game */
+(function(){ try{ var sv = JSON.parse(localStorage.getItem("blockRushSave_v1")||"null"); if(sv && sv.board && sv.tray){ board=sv.board; tray=sv.tray; score=sv.score||0; best=Math.max(best, sv.best||0); streak=sv.streak||0; bestCombo=sv.bestCombo||1; totalLines=sv.totalLines||0; moves=sv.moves||0; questsDone=sv.questsDone||0; blocksPlacedTotal=sv.blocksPlacedTotal||0; questIdx=sv.questIdx||0; if(sv.quest) quest=sv.quest; if(sv.questProgressBase) questProgressBase=sv.questProgressBase; selected=-1; undoSnapshot=null; renderAll(); } }catch(e){} })();
+/* Sats Family: autosave */
+(function(){ function svf(){ try{ localStorage.setItem("blockRushSave_v1", JSON.stringify({board:board,tray:tray,score:score,best:best,streak:streak,bestCombo:bestCombo,totalLines:totalLines,moves:moves,questsDone:questsDone,blocksPlacedTotal:blocksPlacedTotal,questIdx:questIdx,quest:quest,questProgressBase:questProgressBase})); }catch(e){} } setInterval(svf, 3000); document.addEventListener("visibilitychange", function(){ if(document.hidden) svf(); }); window.addEventListener("pagehide", svf); })();
+})();
+</script>
+
+
+
+<!-- SATS FAMILY SOCIAL FOOTER -->
+<style>
+  .sf-social{max-width:760px;margin:0 auto;padding:20px 18px 76px;text-align:center;color:#6b7280;font-size:13px;font-family:system-ui,-apple-system,sans-serif;line-height:1.9}
+  .sf-social .sf-follow{display:block;color:#9ca3af;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+  .sf-social a{color:#9ca3af;text-decoration:none;margin:0 6px;white-space:nowrap}
+  .sf-social a:hover{color:#fbbf24}
+</style>
+<footer class="sf-social">
+  <span class="sf-follow">Follow us</span>
+  <a href="https://x.com/masterweb3_" target="_blank" rel="noopener">X</a>·
+  <a href="https://www.youtube.com/@ViceCityMayhemFails" target="_blank" rel="noopener">YouTube</a>·
+  <a href="https://www.tiktok.com/@vicecitymayhemfails" target="_blank" rel="noopener">TikTok</a>·
+  <a href="https://www.instagram.com/vicecitymayhemfails" target="_blank" rel="noopener">Instagram</a>·
+  <a href="https://www.facebook.com/profile.php?id=61596861868190" target="_blank" rel="noopener">Facebook</a>·
+  <a href="https://www.threads.net/@vicecitymayhemfails" target="_blank" rel="noopener">Threads</a>
+</footer>
+<!-- /SATS FAMILY SOCIAL FOOTER -->
+<!-- AADS BANNER — below game content, outside the wallet snippet -->
+<div class="sf-ad-banner" style="max-width:760px;margin:0 auto;padding:10px 18px 90px;text-align:center">
+  <div style="color:#6b7280;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;font-family:system-ui,-apple-system,sans-serif">Advertisement</div>
+<!-- BEGIN AADS AD UNIT 2464438 -->
+<div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+            <iframe data-aa='2464438' src='//acceptable.a-ads.com/2464438/?size=Adaptive'
+                              style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+          </div>
+<!-- END AADS AD UNIT 2464438 -->
+</div>
+<!-- /AADS BANNER -->
+
+<!-- SATS FAMILY WALLET v2 — shared sats wallet across Sats Rush, Merge Mania, Block Rush, Sats Crush, Boss Is Coming, Kitchen Chaos -->
+<!-- Ads LIVE (2026-12-06): Monetag Vignette Banner zone 12432511. Daily-claim gate is a
+     navigation gate (Monetag has no rewarded format for plain websites) — see ADS CONFIG. -->
+<style>
+  body{padding-top:52px!important}
+  a.play{-webkit-tap-highlight-color:transparent!important;touch-action:manipulation;opacity:1!important;transition:none!important}
+  a.play:active{opacity:1!important;filter:none!important}
+  #sf-topbar{position:fixed;top:0;left:0;right:0;height:44px;z-index:10003;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#111827;border-bottom:2px solid #f59e0b;box-shadow:0 4px 16px rgba(0,0,0,.4);font:700 14px/1 system-ui,sans-serif;box-sizing:border-box}
+  #sf-topbar .sf-top-bal{color:#fbbf24;white-space:nowrap;margin-right:auto}
+  #sf-topbar button{border:0;border-radius:999px;padding:9px 14px;font:800 14px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  #sf-top-user{background:#1f2937;color:#f9fafb;border:1px solid #374151!important;max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+  #sf-profile-overlay{position:fixed;inset:0;z-index:10009;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}
+  #sf-profile-card{position:relative;width:min(360px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:16px;padding:20px 18px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #sf-profile-card h3{margin:0 28px 10px 0;font-size:17px;color:#fbbf24}
+  #sf-profile-close{position:absolute;top:10px;right:10px;background:#1f2937;color:#f9fafb;border:1px solid #4b5563;border-radius:999px;width:30px;height:30px;font-size:14px;cursor:pointer;line-height:1}
+  #sf-profile-card .sf-prof-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+  #sf-profile-card label{display:block;font-weight:700;margin:14px 0 6px;color:#fbbf24}
+  #sf-profile-card input{width:100%;padding:10px;border-radius:10px;border:1px solid #4b5563;background:#1f2937;color:#f9fafb;box-sizing:border-box;font-size:14px}
+  #sf-profile-card .sf-prof-btn{display:block;width:100%;margin-top:10px;background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:15px;cursor:pointer}
+  #sf-profile-card .sf-prof-note{font-size:12.5px;color:#9ca3af;margin-top:8px}
+  #sf-profile-msg{margin-top:10px;font-weight:700;color:#86efac;display:none}
+  #sf-profile-err{margin-top:10px;font-weight:700;color:#fca5a5;display:none}
+  #sf-top-upgrade{background:#f59e0b;color:#111827}
+  #sf-top-withdraw{background:#1f2937;color:#f9fafb;border:1px solid #f59e0b!important}
+  #sf-badge{position:fixed;left:12px;bottom:12px;z-index:9999;background:#111827;color:#fbbf24;border:1px solid #f59e0b;border-radius:999px;padding:8px 14px;font:700 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);user-select:none}
+  #sf-panel{position:fixed;left:12px;bottom:56px;max-height:calc(100vh - 120px);overflow-y:auto;z-index:9999;width:min(320px,calc(100vw - 24px));background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:16px;padding:16px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.45);display:none}
+  #sf-panel h3{margin:0 0 8px;font-size:16px;color:#fbbf24}
+  #sf-panel .row{display:flex;justify-content:space-between;padding:3px 0}
+  #sf-panel .total{border-top:1px solid #374151;margin-top:8px;padding-top:8px;font-weight:800;color:#fbbf24}
+  #sf-panel a{display:block;margin-top:8px;background:#f59e0b;color:#111827;text-decoration:none;font-weight:700;text-align:center;padding:9px;border-radius:10px}
+  #sf-panel a.alt{background:#1f2937;color:#f9fafb;border:1px solid #4b5563}
+  #sf-panel .note{font-size:12px;color:#9ca3af;margin-top:10px}
+  #sf-toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:10000;background:#111827;color:#fbbf24;border:1px solid #f59e0b;border-radius:999px;padding:8px 16px;font:700 14px/1 system-ui,sans-serif;display:none;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  #sf-pay-overlay{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}
+  #sf-pay-card{position:relative;width:min(360px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:16px;padding:20px 18px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #sf-pay-card h3{margin:0 28px 10px 0;font-size:17px;color:#fbbf24}
+  #sf-pay-close{position:absolute;top:10px;right:10px;background:#1f2937;color:#f9fafb;border:1px solid #4b5563;border-radius:999px;width:30px;height:30px;font-size:14px;cursor:pointer;line-height:1}
+  .sf-pay-pack{font-size:15px;margin:0 0 6px}
+  .sf-pay-note{font-size:12px;color:#9ca3af;margin:8px 0}
+  .sf-pay-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+  .sf-pay-cur{background:#1f2937;color:#f9fafb;border:1px solid #4b5563;border-radius:10px;padding:10px 4px;font-weight:700;font-size:13px;cursor:pointer}
+  .sf-pay-cur.sel{background:#f59e0b;color:#111827;border-color:#f59e0b}
+  .sf-pay-main{display:block;width:100%;margin-top:10px;background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:15px;cursor:pointer}
+  .sf-pay-main:disabled{opacity:.6;cursor:default}
+  .sf-pay-link{display:block;width:100%;margin-top:10px;background:none;border:0;color:#fbbf24;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
+  .sf-pay-link:disabled{opacity:.6;cursor:default}
+  .sf-pay-err{background:#7f1d1d;color:#fecaca;border:1px solid #b91c1c;border-radius:10px;padding:9px 11px;font-size:13px;margin-top:10px;word-break:break-word}
+  .sf-pay-amount{font-size:20px;font-weight:800;color:#fbbf24;word-break:break-all}
+  .sf-pay-addr{background:#1f2937;border:1px solid #4b5563;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+  .sf-pay-qr{background:#fff;border-radius:12px;padding:10px;margin-top:12px;text-align:center}
+  .sf-pay-qr svg{max-width:100%;height:auto}
+  .sf-pay-status{margin-top:12px;font-weight:700;color:#fbbf24;text-align:center}
+
+  /* Sats Family sound/FX + daily calendar */
+  #sf-mute{position:fixed;left:12px;bottom:62px;z-index:9998;width:38px;height:38px;border-radius:999px;background:#111827;border:1px solid #374151;color:#f9fafb;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);user-select:none}
+  #sf-badge.sf-claimable::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid #111827;animation:sfPulse 1s ease infinite}
+  .sf-fx-particle{position:fixed;z-index:10002;pointer-events:none;border-radius:3px;transform:translate(-50%,-50%)}
+  .sf-fx-float{position:fixed;z-index:10002;pointer-events:none;font:900 18px/1 system-ui,sans-serif;color:#fbbf24;text-shadow:0 2px 6px rgba(0,0,0,.7);transform:translate(-50%,-50%);animation:sfFloatUp .95s ease-out forwards;white-space:nowrap}
+  .sf-fx-float.big{font-size:26px}
+  @keyframes sfFloatUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%) scale(1.15)}}
+  .sf-fx-ring{position:fixed;z-index:10002;pointer-events:none;border:3px solid rgba(251,191,36,.9);border-radius:50%;transform:translate(-50%,-50%) scale(.3);animation:sfRing .5s ease-out forwards}
+  @keyframes sfRing{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
+  .sf-shake{animation:sfShake .32s ease}
+  .sf-shake-strong{animation:sfShakeStrong .46s ease}
+  @keyframes sfShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-3px,-1px)}}
+  @keyframes sfShakeStrong{0%,100%{transform:translate(0,0)}15%{transform:translate(-8px,4px)}30%{transform:translate(7px,-4px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,3px)}75%{transform:translate(-3px,1px)}}
+  .sf-pulse{animation:sfPulse .42s ease}
+  @keyframes sfPulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+  button:not(:disabled):active{transform:scale(.97)}
+  .sf-daily{margin-top:12px;border-top:1px solid #374151;padding-top:10px}
+  .sf-daily-title{font-weight:800;color:#fbbf24;margin-bottom:8px}
+  .sf-daily-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .sf-daily-cell{background:#1f2937;border:1px solid #374151;border-radius:8px;padding:5px 1px;text-align:center;font-size:10px;color:#9ca3af}
+  .sf-daily-cell b{display:block;font-size:12px;color:#f9fafb}
+  .sf-daily-cell.done{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+  .sf-daily-cell.done b{color:#86efac}
+  .sf-daily-cell.today{border-color:#f59e0b;background:#451a03;color:#fde68a;animation:sfPulse 1.2s ease infinite}
+  .sf-daily-cell.today b{color:#fbbf24}
+  .sf-daily-btn{display:block;width:100%;margin-top:10px;background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:10px;font-weight:800;font-size:14px;cursor:pointer}
+  .sf-daily-next{font-size:12.5px;color:#9ca3af;margin-top:8px;text-align:center}
+  .sf-daily-next b{color:#fbbf24}
+  /* Daily-claim ad gate (Monetag vignette navigation gate; placeholder only while ADS_LIVE is false) */
+  #sf-ad-overlay{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}
+  #sf-ad-card{position:relative;width:min(360px,100%);background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:16px;padding:20px 18px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center}
+  #sf-ad-card h3{margin:0 28px 8px 0;font-size:17px;color:#fbbf24}
+  #sf-ad-close{position:absolute;top:10px;right:10px;background:#1f2937;color:#f9fafb;border:1px solid #4b5563;border-radius:999px;width:30px;height:30px;font-size:14px;cursor:pointer;line-height:1}
+  #sf-ad-text{margin:4px 0 2px;font-size:15px}
+  #sf-ad-stage{margin:14px 0 4px;background:#1f2937;border:1px dashed #4b5563;border-radius:12px;padding:22px 12px}
+  .sf-ad-ph-icon{font-size:40px;line-height:1}
+  .sf-ad-ph-title{font-weight:800;color:#fbbf24;margin-top:8px}
+  .sf-ad-ph-sub{font-size:12.5px;color:#9ca3af;margin-top:4px}
+  #sf-ad-card .sf-pay-err{text-align:left}
+  /* Interstitial ad break (placeholder until ads go live) */
+  #sf-int-overlay{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px}
+  #sf-int-card{position:relative;width:min(360px,100%);background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:16px;padding:26px 18px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center}
+  #sf-int-close{position:absolute;top:10px;right:10px;background:#1f2937;color:#f9fafb;border:1px solid #4b5563;border-radius:999px;width:30px;height:30px;font-size:14px;cursor:pointer;line-height:1}
+  #sf-int-close:disabled{opacity:.35;cursor:default}
+  /* Online-only gate: no play offline (ads can't run offline) */
+  #sf-offline-overlay{position:fixed;inset:0;z-index:10010;background:rgba(3,7,18,.96);display:none;align-items:center;justify-content:center;padding:16px;text-align:center}
+  #sf-offline-card{width:min(360px,100%);background:#111827;color:#f9fafb;border:1px solid #f59e0b;border-radius:16px;padding:28px 20px;font:15px/1.5 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+  #sf-offline-card .sf-off-icon{font-size:48px;line-height:1}
+  #sf-offline-card h3{margin:12px 0 6px;font-size:19px;color:#fbbf24}
+  #sf-offline-card p{margin:0 0 18px;color:#d1d5db}
+  #sf-offline-retry{display:block;width:100%;background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:12px;font-weight:800;font-size:15px;cursor:pointer}
+  @media (prefers-reduced-motion: reduce){
+    .sf-fx-float,.sf-fx-ring,.sf-shake,.sf-shake-strong,.sf-pulse,.sf-daily-cell.today,#sf-badge.sf-claimable::after{animation:none}
+  }
+</style>
+<div id="sf-topbar"><button type="button" id="sf-top-user" title="Your profile">👤 <span id="sf-top-username">Player</span></button><span class="sf-top-bal">⚡ <span id="sf-top-bal">0</span> sats</span><button type="button" id="sf-top-upgrade">👑 Upgrade</button><button type="button" id="sf-top-withdraw">💸 Withdraw</button></div>
+<div id="sf-offline-overlay" role="alertdialog" aria-modal="true" aria-labelledby="sf-offline-title"><div id="sf-offline-card"><div class="sf-off-icon">📡</div><h3 id="sf-offline-title">You're offline</h3><p>You're offline — connect to internet to play and earn sats</p><button type="button" id="sf-offline-retry">Retry</button></div></div>
+<div id="sf-profile-overlay" role="dialog" aria-modal="true" aria-labelledby="sf-profile-title"><div id="sf-profile-card">
+  <button id="sf-profile-close" type="button" aria-label="Close">✕</button>
+  <h3 id="sf-profile-title">👤 Player profile</h3>
+  <div class="sf-prof-row"><span>Username</span><b id="sf-profile-username"></b></div>
+  <div class="sf-prof-row"><span>Player ID</span><b id="sf-profile-pid"></b></div>
+  <label for="sf-profile-name-input">Change username</label>
+  <input id="sf-profile-name-input" type="text" maxlength="20" autocomplete="off" placeholder="3-20 characters">
+  <button type="button" id="sf-profile-name-save" class="sf-prof-btn">Save username</button>
+  <label for="sf-profile-email-input">Sign up with email</label>
+  <input id="sf-profile-email-input" type="email" autocomplete="email" placeholder="you@example.com">
+  <button type="button" id="sf-profile-email-save" class="sf-prof-btn">Sign up</button>
+  <p class="sf-prof-note">Your username is auto-generated and saved on this device. Add your email to sign up.</p>
+  <div id="sf-profile-msg"></div>
+  <div id="sf-profile-err"></div>
+</div></div>
+<div id="sf-badge" title="Sats Family wallet">⚡ <span id="sf-bal">0</span> sats</div>
+<div id="sf-mute" title="Toggle sound" role="button" aria-label="Toggle sound">🔊</div>
+<div id="sf-panel">
+  <h3>⚡ Sats Family Wallet</h3>
+  <div class="row"><span>Sats Rush (withdrawable)</span><b id="sf-rush">0</b></div>
+  <div class="row"><span>Merge Mania bonus</span><b id="sf-merge">0</b></div>
+  <div class="row"><span>Block Rush bonus</span><b id="sf-block">0</b></div>
+  <div class="row"><span>Sats Crush bonus</span><b id="sf-crush">0</b></div>
+  <div class="row"><span>Kitchen Chaos bonus</span><b id="sf-kitchen">0</b></div>
+  <div class="row"><span>Boss Is Coming bonus</span><b id="sf-boss">0</b></div>
+  <div class="row"><span>Daily bonuses</span><b id="sf-daily">0</b></div>
+  <div class="row total"><span>Total sats</span><span id="sf-total">0</span></div>
+  <div class="row"><span>Day streak</span><b id="sf-streak">0</b></div>
+  <div class="row" id="sf-cap-row" style="display:none"><span>⏳ Daily earn limit reached</span><b>come back tomorrow</b></div>
+  <div class="sf-daily">
+    <div class="sf-daily-title">🎁 Daily rewards — come back every day!</div>
+    <div class="sf-daily-grid" id="sf-daily-grid"></div>
+    <button type="button" id="sf-daily-claim" class="sf-daily-btn" style="display:none">Claim sats</button>
+    <div class="sf-daily-next" id="sf-daily-next"></div>
+  </div>
+  <a href="game.html">▶ Play Sats Rush</a>
+  <a class="alt" href="merge-mania.html">▶ Play Merge Mania</a>
+  <a class="alt" href="block-rush.html">▶ Play Block Rush</a>
+  <a class="alt" href="sats-crush.html">▶ Play Sats Crush</a>
+  <a class="alt" href="kitchen-chaos.html">▶ Play Kitchen Chaos</a>
+  <a class="alt" href="boss-is-coming.html">▶ Play Boss Is Coming</a>
+  <a class="alt" href="index.html">🏠 All games</a>
+  <form name="withdrawal" method="POST" action="/api/withdrawal" id="sf-wd-form" style="margin-top:10px">
+    <input type="hidden" name="sats_balance" id="sf-wd-bal" value="0">
+    <input type="hidden" name="player_id" id="sf-wd-pid" value="">
+    <input type="text" name="lightning_address" required placeholder="Lightning address (you@wallet.com)" style="width:100%;padding:9px;border-radius:10px;border:1px solid #4b5563;background:#1f2937;color:#f9fafb;margin-bottom:8px">
+    <button type="submit" style="width:100%;padding:9px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:800;cursor:pointer">Request withdrawal</button>
+  </form>
+  <p class="note">Minimum withdrawal: 1,000 sats. Manual processing: 1 to 48 hours.</p>
+</div>
+<div id="sf-toast"></div>
+<div id="sf-pay-overlay">
+  <div id="sf-pay-card">
+    <button id="sf-pay-close" type="button" aria-label="Close">✕</button>
+    <h3 id="sf-pay-title">Pay with crypto</h3>
+    <div id="sf-pay-body"></div>
+  </div>
+</div>
+<div id="sf-ad-overlay">
+  <div id="sf-ad-card">
+    <button id="sf-ad-close" type="button" aria-label="Close">✕</button>
+    <h3>🎁 Daily reward</h3>
+    <p id="sf-ad-text">Watch a short ad to claim your sats</p>
+    <div id="sf-ad-stage" style="display:none">
+      <div class="sf-ad-ph-icon">📺</div>
+      <div class="sf-ad-ph-title">Ad space — ads launching soon</div>
+      <div class="sf-ad-ph-sub">Real ads aren't live yet — your reward unlocks in <b id="sf-ad-count">3</b>…</div>
+    </div>
+    <div id="sf-ad-error" class="sf-pay-err" style="display:none"></div>
+    <button type="button" id="sf-ad-watch" class="sf-pay-main">▶ Watch ad</button>
+    <p class="sf-pay-note">Ads keep the games free and fund the sats players earn.</p>
+  </div>
+</div>
+<div id="sf-int-overlay">
+  <div id="sf-int-card">
+    <button id="sf-int-close" type="button" aria-label="Close ad" disabled>✕</button>
+    <div class="sf-ad-ph-icon">📺</div>
+    <div class="sf-ad-ph-title">Ad space — ads launching soon</div>
+    <div class="sf-ad-ph-sub">Real ads aren't live yet. Back to your game in <b id="sf-int-count">3</b>…</div>
+  </div>
+</div>
+<script>
+/* qrcode-generator 1.4.4 by Kazuhiko Arase (MIT) — inlined, no external requests */
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+</script>
+<script>
+/* ===== Sats Family Sound Engine (shared, synthesized — no audio files) ===== */
+(function(){
+  "use strict";
+  var SKEY = "satsFamilySound_v1";
+  var muted = false;
+  try { muted = localStorage.getItem(SKEY) === "0"; } catch(e){}
+  var ctx = null, master = null, noiseBuf = null;
+  var lastPlay = {};
+
+  function ensureCtx(){
+    if (ctx) { if (ctx.state === "suspended") { try { ctx.resume(); } catch(e){} } return ctx; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+      var len = ctx.sampleRate;
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      if (ctx.state === "suspended") ctx.resume();
+    } catch(e){ ctx = null; }
+    return ctx;
+  }
+  function unlock(){ ensureCtx(); }
+  try {
+    ["pointerdown","touchstart","keydown","click"].forEach(function(ev){
+      window.addEventListener(ev, unlock, { once: true, passive: true });
+    });
+  } catch(e){}
+
+  function tone(freq, dur, type, vol, when, slideTo){
+    if (muted) return;
+    var c = ensureCtx(); if (!c) return;
+    try {
+      var t = c.currentTime + (when || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch(e){}
+  }
+  function noise(dur, vol, filterFreq, when, filterType, slideTo){
+    if (muted) return;
+    var c = ensureCtx(); if (!c || !noiseBuf) return;
+    try {
+      var t = c.currentTime + (when || 0);
+      var src = c.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      var f = c.createBiquadFilter(); f.type = filterType || "lowpass";
+      f.frequency.setValueAtTime(filterFreq || 800, t);
+      if (slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t); src.stop(t + dur + 0.05);
+    } catch(e){}
+  }
+  function arp(notes, step, type, vol, dur){
+    notes.forEach(function(f, i){ tone(f, dur || 0.16, type || "triangle", vol || 0.12, i * (step || 0.07)); });
+  }
+  function rateOk(name, minMs){
+    var now = Date.now();
+    if (lastPlay[name] && now - lastPlay[name] < (minMs || 45)) return false;
+    lastPlay[name] = now; return true;
+  }
+
+  var SOUNDS = {
+    tap: function(o){ var base = 300 + Math.min(300, ((o && o.combo) || 0) * 4) + Math.random() * 24; tone(base, 0.09, "triangle", 0.06); },
+    select: function(){ tone(440, 0.05, "sine", 0.06); },
+    swap: function(){ tone(340, 0.08, "sine", 0.08, 0, 520); },
+    invalid: function(){ tone(160, 0.13, "sawtooth", 0.06); },
+    error: function(){ tone(140, 0.15, "square", 0.06); },
+    spawn: function(){ tone(320, 0.08, "triangle", 0.05); },
+    tick: function(){ tone(950, 0.05, "square", 0.05); },
+    coin: function(){ tone(880, 0.07, "square", 0.06); tone(1320, 0.14, "square", 0.06, 0.06); },
+    chime: function(){ arp([784, 988, 1319], 0.08, "triangle", 0.12, 0.2); },
+    mission: function(){ arp([659, 784, 988, 1319], 0.07, "triangle", 0.12, 0.18); },
+    quest: function(){ arp([784, 988, 1319], 0.08, "triangle", 0.12, 0.2); },
+    milestone: function(){ arp([523, 659, 784, 1046, 1319], 0.08, "triangle", 0.12, 0.22); },
+    levelup: function(){ arp([523, 659, 784, 1046], 0.08, "triangle", 0.13, 0.2); },
+    fanfare: function(){ arp([523, 659, 784, 1046, 784, 1046, 1319], 0.09, "triangle", 0.14, 0.24); tone(1568, 0.4, "triangle", 0.1, 0.63); },
+    newbest: function(){ arp([659, 784, 988, 1319, 1568], 0.09, "triangle", 0.13, 0.26); },
+    prestige: function(){ arp([392, 523, 659, 784, 1046, 1319], 0.1, "triangle", 0.14, 0.28); },
+    boost: function(){ tone(500, 0.25, "sawtooth", 0.07, 0, 1200); tone(1000, 0.18, "triangle", 0.1, 0.12); },
+    golden: function(){ arp([1046, 1319, 1568, 2093], 0.06, "sine", 0.1, 0.2); },
+    chest: function(){ arp([880, 1175, 1568], 0.07, "square", 0.07, 0.16); tone(2093, 0.25, "sine", 0.08, 0.21); },
+    refill: function(){ tone(600, 0.15, "sine", 0.08, 0, 900); },
+    daily: function(){ arp([659, 880, 1175], 0.08, "triangle", 0.12, 0.2); },
+    thock: function(){ tone(240, 0.09, "triangle", 0.14); tone(360, 0.08, "triangle", 0.08, 0.04); noise(0.05, 0.05, 1200); },
+    place: function(){ tone(240, 0.09, "triangle", 0.14); tone(360, 0.08, "triangle", 0.08, 0.04); },
+    whoosh: function(){ noise(0.22, 0.12, 600, 0, "bandpass", 2400); },
+    clear: function(){ noise(0.2, 0.1, 700, 0, "bandpass", 2600); arp([523, 659, 784], 0.06, "triangle", 0.13, 0.16); },
+    zap: function(){ tone(1400, 0.18, "sawtooth", 0.09, 0, 200); noise(0.12, 0.08, 3000, 0, "highpass"); },
+    boom: function(){ noise(0.5, 0.3, 500, 0, "lowpass", 60); tone(120, 0.45, "sine", 0.25, 0, 35); },
+    pop: function(){ var p = 500 + Math.random() * 120; tone(p, 0.08, "sine", 0.12, 0, p * 1.6); },
+    match: function(o){ var c = Math.min((o && o.cascade) || 1, 8); var base = 480 + c * 70; tone(base, 0.1, "sine", 0.13, 0, base * 1.5); tone(base * 1.5, 0.14, "sine", 0.1, 0.05); },
+    merge: function(o){ var tier = (o && o.tier) || 1, combo = (o && o.combo) || 0; var base = 380 + tier * 55 + Math.min(combo, 8) * 30; tone(base, 0.12, "sine", 0.14); tone(base * 1.5, 0.16, "sine", 0.12, 0.05); if (tier >= 6) tone(base * 2, 0.22, "triangle", 0.1, 0.1); },
+    combo: function(o){ var n = Math.min((o && o.n) || 2, 10); var base = 600 + n * 60; tone(base, 0.1, "square", 0.08); tone(base * 1.25, 0.12, "square", 0.08, 0.07); tone(base * 1.5, 0.16, "square", 0.07, 0.14); },
+    streak: function(o){ var n = Math.min((o && o.n) || 1, 10); var base = 620 + n * 55; tone(base, 0.1, "triangle", 0.13); tone(base * 1.33, 0.14, "triangle", 0.12, 0.07); if (n >= 3) tone(base * 1.78, 0.18, "triangle", 0.11, 0.14); },
+    gameover: function(){ arp([392, 330, 262], 0.16, "triangle", 0.12, 0.3); },
+    step: function(o){ var n = (o && o.n) || 0; var f = 130 + (n % 3) * 25; noise(0.09, 0.16, 300, 0, "lowpass"); tone(f, 0.08, "sine", 0.12); },
+    yell: function(){ tone(220, 0.28, "sawtooth", 0.14, 0, 90); noise(0.25, 0.1, 900, 0, "bandpass"); tone(330, 0.2, "square", 0.08, 0.05, 180); },
+    phew: function(){ noise(0.5, 0.12, 900, 0, "bandpass", 300); tone(660, 0.18, "sine", 0.07, 0.1, 880); },
+    munch: function(){ noise(0.07, 0.18, 900); tone(180, 0.06, "triangle", 0.1, 0.05); noise(0.06, 0.14, 700, 0.12); },
+    siren: function(){ tone(700, 0.16, "square", 0.07, 0, 950); tone(950, 0.16, "square", 0.07, 0.16, 700); },
+    caught: function(){ arp([311, 233, 175], 0.14, "sawtooth", 0.12, 0.26); noise(0.3, 0.14, 400, 0, "lowpass", 90); }
+  };
+
+  function play(name, opts){
+    if (muted) return;
+    var fn = SOUNDS[name]; if (!fn) return;
+    if (!rateOk(name, name === "tap" ? 30 : 45)) return;
+    try { fn(opts || {}); } catch(e){}
+  }
+  function setMuted(m){
+    muted = !!m;
+    try { localStorage.setItem(SKEY, muted ? "0" : "1"); } catch(e){}
+    var b = document.getElementById("sf-mute");
+    if (b) { b.textContent = muted ? "🔇" : "🔊"; b.setAttribute("aria-pressed", muted ? "true" : "false"); }
+    if (!muted) { ensureCtx(); play("select"); }
+  }
+
+  window.SatsFamilySound = {
+    play: play, tone: tone, noise: noise, unlock: unlock,
+    isMuted: function(){ return muted; },
+    setMuted: setMuted,
+    toggle: function(){ setMuted(!muted); return muted; }
+  };
+
+  (function wireMute(){
+    var b = document.getElementById("sf-mute");
+    if (!b) return;
+    b.textContent = muted ? "🔇" : "🔊";
+    b.setAttribute("aria-pressed", muted ? "true" : "false");
+    b.addEventListener("click", function(ev){ ev.stopPropagation(); setMuted(!muted); });
+  })();
+})();
+
+/* ===== Sats Family FX helpers (shared animations) ===== */
+(function(){
+  "use strict";
+  var reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+  var COLORS = ["#fbbf24","#f59e0b","#ff8fab","#2ec4dd","#5cc46e","#a78bfa","#f87171"];
+  function centerOf(el){
+    try { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
+    catch(e){ return { x: window.innerWidth / 2, y: window.innerHeight / 2, w: 0, h: 0 }; }
+  }
+  function particle(x, y, big){
+    var p = document.createElement("div");
+    p.className = "sf-fx-particle";
+    var sz = (big ? 7 : 5) + Math.random() * 6;
+    p.style.width = sz + "px"; p.style.height = sz + "px";
+    p.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+    p.style.left = x + "px"; p.style.top = y + "px";
+    document.body.appendChild(p);
+    var ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * (big ? 170 : 110);
+    var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 50;
+    var dur = 650 + Math.random() * 450;
+    try {
+      var anim = p.animate([
+        { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + (dy + 130) + "px)) rotate(" + (Math.random() * 360) + "deg)", opacity: 0 }
+      ], { duration: dur, easing: "cubic-bezier(.2,.7,.3,1)" });
+      if (anim) anim.onfinish = function(){ p.remove(); };
+    } catch(e){}
+    setTimeout(function(){ p.remove(); }, dur + 120);
+  }
+  function confetti(x, y, count){
+    if (reduced) return;
+    count = Math.min(count || 30, 40);
+    for (var i = 0; i < count; i++) particle(x, y, true);
+  }
+  function burstAt(el, count){
+    if (reduced || !el) return;
+    var c = centerOf(el);
+    count = Math.min(count || 10, 24);
+    for (var i = 0; i < count; i++) particle(c.x, c.y, false);
+  }
+  function floatText(el, text, opts){
+    if (!el) return;
+    var c = centerOf(el);
+    var f = document.createElement("div");
+    f.className = "sf-fx-float" + ((opts && opts.big) ? " big" : "");
+    f.textContent = text;
+    f.style.left = c.x + "px"; f.style.top = (c.y - c.h / 2) + "px";
+    document.body.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 1000);
+  }
+  function ring(el){
+    if (reduced || !el) return;
+    var c = centerOf(el);
+    var r = document.createElement("div");
+    r.className = "sf-fx-ring";
+    var sz = Math.max(c.w, c.h, 30);
+    r.style.width = sz + "px"; r.style.height = sz + "px";
+    r.style.left = c.x + "px"; r.style.top = c.y + "px";
+    document.body.appendChild(r);
+    setTimeout(function(){ r.remove(); }, 550);
+  }
+  function shake(el, strong){
+    if (reduced || !el) return;
+    el.classList.remove("sf-shake", "sf-shake-strong");
+    void el.offsetWidth;
+    el.classList.add(strong ? "sf-shake-strong" : "sf-shake");
+    setTimeout(function(){ el.classList.remove("sf-shake", "sf-shake-strong"); }, strong ? 480 : 340);
+  }
+  function pulse(el){
+    if (reduced || !el) return;
+    el.classList.remove("sf-pulse");
+    void el.offsetWidth;
+    el.classList.add("sf-pulse");
+    setTimeout(function(){ el.classList.remove("sf-pulse"); }, 450);
+  }
+  function countUp(el, from, to, durMs, fmtFn){
+    if (!el) return;
+    fmtFn = fmtFn || function(n){ return Math.floor(n).toLocaleString("en-US"); };
+    if (reduced || !(durMs > 0) || from === to) { el.textContent = fmtFn(to); return; }
+    var start = null;
+    function step(ts){
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / durMs);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmtFn(from + (to - from) * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    try { requestAnimationFrame(step); } catch(e){ el.textContent = fmtFn(to); }
+  }
+  window.SatsFamilyFX = {
+    reducedMotion: reduced,
+    confetti: confetti, burstAt: burstAt, floatText: floatText,
+    ring: ring, shake: shake, pulse: pulse, countUp: countUp
+  };
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ===== ADS CONFIG (daily-claim rewarded gate + interstitial breaks) =====
+     ADS LIVE (2026-12-06): Monetag Vignette Banner, zone 12432511. The vignette
+     is a small centered ad over a gray overlay (NOT full-screen), shown
+     automatically a few seconds after a page loads / on navigation, with
+     Monetag's own server-side frequency capping (a few ads per visitor per
+     period — during one long play session it stops showing). The website
+     vignette has NO on-demand API, and Monetag has NO rewarded format for
+     plain websites (Rewarded Interstitial is Telegram Mini App SDK only) —
+     so the hooks below are wired to what exists:
+       window.SatsFamilyAds = { showRewarded: function(){ return Promise<boolean> } }
+     showRewarded (daily claim gate): a NAVIGATION gate. Tapping Watch saves a
+     pending-claim flag and loads the home page, where the vignette plays; on
+     arrival the claim is granted ONLY if a vignette actually appears on that
+     load (see watchVignette + grantPendingReward). If Monetag serves nothing
+     (frequency-capped), the claim stays claimable — never credit without an ad.
+     Remove Ads owners skip the gate entirely (they paid to skip ads).
+     showInterstitial is intentionally NOT defined: in-game breaks (level-up,
+     game-over) show an UPGRADE PROPOSAL instead (Remove Ads / VIP, max once
+     per 3 min, skippable, never blocking) — the vignette cannot be forced at
+     an exact in-game moment, and real ads show on navigation instead.
+     The vignette <script> is NOT a static tag: loadVignette() injects it only
+     when the player does NOT own Remove Ads in any game (site-wide ad, so one
+     Remove Ads purchase removes it everywhere).
+     ADS_LIVE = false would restore the honest placeholder panels (3s countdown).
+     window.SatsFamilyAdsLive (boolean), if set, overrides ADS_LIVE at runtime. */
+  var ADS_LIVE = true;
+  if (typeof window.SatsFamilyAdsLive !== "boolean") window.SatsFamilyAdsLive = ADS_LIVE;
+  function adsLive(){
+    return (typeof window.SatsFamilyAdsLive === "boolean") ? window.SatsFamilyAdsLive : ADS_LIVE;
+  }
+  // ---- Monetag provider (live 2026-12-06, Vignette Banner zone 12432511) ----
+  var PENDING_REWARD_KEY = "satsFamilyPendingReward_v1";
+  window.SatsFamilyAds = {
+    showRewarded: function(){
+      try {
+        localStorage.setItem(PENDING_REWARD_KEY, JSON.stringify({ day: claimDay(), at: Date.now() }));
+      } catch(e){}
+      // Load the home page: the vignette plays on load there, and the claim is
+      // granted on arrival. This promise never resolves on this page (unload).
+      var path = "";
+      try { path = location.pathname || ""; } catch(e){}
+      try {
+        if (/\/$/.test(path) || /index\.html$/.test(path)) location.reload();
+        else location.href = "index.html";
+      } catch(e){ location.href = "index.html"; }
+      return new Promise(function(){});
+    }
+  };
+  // ---- Monetag vignette loader (live 2026-12-06, zone 12432511) ----
+  // The vignette script is injected here, NOT as a static tag: it loads only
+  // when the player does NOT own Remove Ads in any game. The vignette is a
+  // site-wide ad, so one Remove Ads purchase ($6.99) removes it everywhere.
+  function anyNoAdsOwned(){
+    try {
+      var p = loadPremium();
+      return ["rush", "merge", "block", "crush", "boss", "kitchen"].some(function(g){ return !!(p[g] && p[g].noads); });
+    } catch(e){ return false; }
+  }
+  (function loadVignette(){
+    if (anyNoAdsOwned()) return;
+    // Delay vignette injection 2.5s: its gray overlay was covering/graying
+    // the hub Play buttons and swallowing the first tap (user feedback
+    // 2026-12-08). Play must open immediately; ad still shows after.
+    setTimeout(function(){ try {
+      if (document.querySelector('script[data-zone="12432511"]')) return; // already loaded
+      var s = document.createElement("script");
+      s.dataset.zone = "12432511";
+      s.src = "https://n6wxm.com/vignette.min.js";
+      (document.head || document.documentElement).appendChild(s);
+    } catch(e){} }, 2500);
+  })();
+
+  // ---- Instant Play: navigate on pointerdown, not click ----
+  // Hub Play links are plain anchors; waiting for click + ad overlay made
+  // them look grayed/delayed. Fire navigation the moment finger lands.
+  (function instantPlay(){
+    var done = false;
+    document.addEventListener("pointerdown", function(e){
+      if (done || e.button) return;
+      var a = e.target && e.target.closest ? e.target.closest("a.play") : null;
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      if (!/\.html($|[?#])/.test(href) || a.hasAttribute("download")) return;
+      done = true;
+      e.preventDefault();
+      location.href = href;
+    }, true);
+  })();
+
+  // ---- Vignette-seen detection (daily-claim gate) ----
+  // The Monetag vignette arrives as a body-level <iframe> with no id/name,
+  // injected after load as the last top-level element (verified live 2026-12-06
+  // on the device browser). The A-ADS banner iframe is nested + named and the
+  // Netlify badge iframe is named — neither matches. The latch is per page
+  // load only (plain variable): a vignette seen on an earlier page must NOT
+  // credit a later claim — the ad has to play on the claim's own load.
+  var vignetteSeen = false;
+  function isVignetteFrame(el){
+    if (!el || el.tagName !== "IFRAME") return false;
+    if (el.parentNode !== document.body) return false;
+    if (el.id || el.getAttribute("name") || el.getAttribute("title")) return false;
+    return true;
+  }
+  function markVignetteSeen(){ vignetteSeen = true; }
+  (function watchVignette(){
+    try {
+      if (document.querySelectorAll) {
+        var frames = document.querySelectorAll("body > iframe");
+        for (var i = 0; i < frames.length; i++) if (isVignetteFrame(frames[i])) { markVignetteSeen(); break; }
+      }
+      if (typeof MutationObserver === "function" && document.body) {
+        var mo = new MutationObserver(function(muts){
+          for (var m = 0; m < muts.length; m++) {
+            var nodes = muts[m].addedNodes || [];
+            for (var n = 0; n < nodes.length; n++) if (isVignetteFrame(nodes[n])) { markVignetteSeen(); return; }
+          }
+        });
+        mo.observe(document.body, { childList: true });
+      }
+    } catch(e){}
+  })();
+  function waitForVignette(timeoutMs){
+    return new Promise(function(resolve){
+      if (vignetteSeen) { resolve(true); return; }
+      var done = false;
+      var to = setTimeout(function(){ finish(false); }, timeoutMs);
+      var iv = setInterval(function(){ if (vignetteSeen) finish(true); }, 250);
+      function finish(ok){
+        if (done) return; done = true;
+        clearTimeout(to); clearInterval(iv);
+        resolve(ok);
+      }
+    });
+  }
+  var KEY = "satsFamilyWallet_v1";
+  var PTS_PER_SAT = { merge: 100, block: 100, crush: 100, boss: 100, kitchen: 100 };  // base score points per sat (generous early; taper below slows later earning)
+  var EARN_CAPS = { merge: 20, block: 20, crush: 20, boss: 20, kitchen: 20, rush: 30 };  // max free sats per day per game
+  var VIP_CAP_MULT = 1.5;  // VIP daily cap = base cap x 1.5 (VIP also earns 2x rate)
+  var CAP_KEY = "satsFamilyEarnCap_v1";
+  // Earn taper (owner design 2026-12-05): full rate while the wallet is small,
+  // easing off as the balance approaches the 1,000-sat withdrawal threshold.
+  function taperMult(totalBal){
+    if (totalBal < 200) return 1;
+    if (totalBal < 500) return 0.6;
+    if (totalBal < 800) return 0.35;
+    return 0.2;
+  }
+  function totalBalance(w){ return rushWallet() + (w.merge || 0) + (w.block || 0) + (w.crush || 0) + (w.boss || 0) + (w.kitchen || 0) + (w.daily || 0); }
+  var DAILY_BONUS = 10;       // sats for first play each day
+  var path = location.pathname;
+  var game = path.indexOf("kitchen") >= 0 ? "kitchen" : path.indexOf("boss") >= 0 ? "boss" : path.indexOf("merge") >= 0 ? "merge" : path.indexOf("block") >= 0 ? "block" : path.indexOf("crush") >= 0 ? "crush" : path.indexOf("game") >= 0 ? "rush" : "hub";
+  // Netlify Functions live on the website; APKs (file://) must call the site origin.
+  var API_BASE = (location.protocol === "file:" || location.protocol === "content:") ? "https://satsrush.netlify.app" : "";
+
+  // Player ID (stable per device) — ties NOWPayments invoices to this player.
+  var PID_KEY = "satsFamilyPlayerId_v1";
+  function playerId(){
+    var id = null;
+    try { id = localStorage.getItem(PID_KEY); } catch(e){}
+    if (id && /^[A-Za-z0-9_-]{8,64}$/.test(id)) return id;
+    if (window.crypto && typeof crypto.randomUUID === "function") id = crypto.randomUUID();
+    else id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+      var r = Math.random() * 16 | 0, v = c === "x" ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+    try { localStorage.setItem(PID_KEY, id); } catch(e){}
+    return id;
+  }
+  window.SatsFamilyPlayerId = playerId;
+
+  function load(){
+    try { var w = JSON.parse(localStorage.getItem(KEY) || "null"); if (w) return w; } catch(e){}
+    return { merge:0, block:0, crush:0, boss:0, kitchen:0, daily:0, carry:0, lastDay:"", streak:0 };
+  }
+  function save(w){ try { localStorage.setItem(KEY, JSON.stringify(w)); } catch(e){} }
+  // Daily earn caps (rebalance 2026-12-05): free sats per game per UTC day.
+  // Paid paths (Starter bonuses, VIP daily sats, daily calendar) are NOT capped.
+  function loadCaps(){
+    var today = new Date().toISOString().slice(0, 10);
+    try { var c = JSON.parse(localStorage.getItem(CAP_KEY) || "null"); if (c && c.date === today) return c; } catch(e){}
+    return { date: today, merge: 0, block: 0, crush: 0, boss: 0, kitchen: 0, rush: 0 };
+  }
+  function saveCaps(c){ try { localStorage.setItem(CAP_KEY, JSON.stringify(c)); } catch(e){} }
+  function capFor(g){ var base = EARN_CAPS[g] || 0; return vipActive(g) ? Math.floor(base * VIP_CAP_MULT) : base; }
+  function capRemaining(g){ var c = loadCaps(); return Math.max(0, capFor(g) - (c[g] || 0)); }
+  // Reserve up to `amount` sats from today's cap for game g; returns how many may be credited.
+  window.SatsFamilyCapTake = function(g, amount){
+    if (!EARN_CAPS[g] || !amount || amount <= 0) return 0;
+    var c = loadCaps();
+    var allowed = Math.min(amount, Math.max(0, capFor(g) - (c[g] || 0)));
+    if (allowed > 0) { c[g] = (c[g] || 0) + allowed; saveCaps(c); }
+    return allowed;
+  };
+  window.SatsFamilyCapRemaining = capRemaining;
+  function rushWallet(){
+    try {
+      var s = JSON.parse(localStorage.getItem("satsrush_save_v1") || "null");
+      if (s && s.S && typeof s.S.wallet === "number") return Math.floor(s.S.wallet);
+    } catch(e){}
+    return 0;
+  }
+  function fmt(n){ return Math.floor(n).toLocaleString("en-US"); }
+  function toast(msg){
+    var t = document.getElementById("sf-toast");
+    t.textContent = msg; t.style.display = "block";
+    setTimeout(function(){ t.style.display = "none"; }, 2600);
+  }
+  var sfLastTotal = null;
+  function render(){
+    var w = load(), r = rushWallet();
+    var total = r + w.merge + w.block + (w.crush || 0) + (w.boss || 0) + (w.kitchen || 0) + w.daily;
+    var balEl = document.getElementById("sf-bal");
+    if (sfLastTotal !== null && total > sfLastTotal && window.SatsFamilyFX) {
+      SatsFamilyFX.countUp(balEl, sfLastTotal, total, 450);
+      var badgeEl = document.getElementById("sf-badge");
+      if (badgeEl) SatsFamilyFX.pulse(badgeEl);
+    } else {
+      balEl.textContent = fmt(total);
+    }
+    sfLastTotal = total;
+    var topBal = document.getElementById("sf-top-bal"); if (topBal) topBal.textContent = fmt(total);
+    try { renderDaily(); } catch(e){}
+    document.getElementById("sf-rush").textContent = fmt(r);
+    document.getElementById("sf-merge").textContent = fmt(w.merge);
+    document.getElementById("sf-block").textContent = fmt(w.block);
+    document.getElementById("sf-crush").textContent = fmt(w.crush || 0);
+    document.getElementById("sf-boss").textContent = fmt(w.boss || 0);
+    document.getElementById("sf-kitchen").textContent = fmt(w.kitchen || 0);
+    document.getElementById("sf-daily").textContent = fmt(w.daily);
+    document.getElementById("sf-total").textContent = fmt(total);
+    document.getElementById("sf-streak").textContent = w.streak + (w.streak === 1 ? " day" : " days");
+    var capRow = document.getElementById("sf-cap-row");
+    if (capRow) {
+      var capped = (game === "hub")
+        ? (capRemaining("merge") === 0 || capRemaining("block") === 0 || capRemaining("crush") === 0 || capRemaining("boss") === 0 || capRemaining("kitchen") === 0 || capRemaining("rush") === 0)
+        : capRemaining(game) === 0;
+      capRow.style.display = capped ? "flex" : "none";
+    }
+    var wd = document.getElementById("sf-wd-bal"); if (wd) wd.value = total;
+    var wdp = document.getElementById("sf-wd-pid"); if (wdp) wdp.value = playerId();
+  }
+
+  // Daily reward calendar (retention): 7-day escalating rewards, claimable
+  // once per UTC day from the wallet panel. Replaces the old auto +10 bonus;
+  // migration below prevents double-paying the upgrade day. Rewards land in
+  // the same wallet "daily" bucket as the old bonus.
+  var DAILY_KEY = "satsFamilyDaily_v1";
+  var DAILY_REWARDS = [10, 15, 20, 25, 30, 40, 75];
+  var STREAK_MILESTONES = [3, 7, 14, 30];
+  function todayStr(){ return new Date().toISOString().slice(0, 10); }
+  function yesterdayStr(){ return new Date(Date.now() - 864e5).toISOString().slice(0, 10); }
+  function loadDaily(){
+    try { var d = JSON.parse(localStorage.getItem(DAILY_KEY) || "null"); if (d && typeof d === "object") return d; } catch(e){}
+    return null;
+  }
+  function saveDaily(d){ try { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch(e){} }
+  function dailyState(){
+    var d = loadDaily();
+    if (!d) {
+      // Migrate from the legacy auto-bonus fields on the wallet.
+      var w = load();
+      var streak = w.streak || 0;
+      d = {
+        lastClaimDate: w.lastDay || "",
+        streakDay: streak > 0 ? ((streak - 1) % 7) + 1 : 1,
+        streak: streak,
+        milestonesHit: STREAK_MILESTONES.filter(function(m){ return streak >= m; })
+      };
+      saveDaily(d);
+    }
+    if (!d.milestonesHit) d.milestonesHit = [];
+    return d;
+  }
+  // Day number (1..7) a claim right now would grant; 0 if already claimed today.
+  function claimDay(){
+    var d = dailyState();
+    if (d.lastClaimDate === todayStr()) return 0;
+    if (d.lastClaimDate === yesterdayStr()) return (d.streakDay % 7) + 1;
+    return 1;
+  }
+  function dailyClaimable(){ return claimDay() > 0; }
+  function tomorrowReward(){
+    var d = dailyState();
+    var day = (d.streakDay % 7) + 1;
+    return { day: day, amount: DAILY_REWARDS[day - 1] };
+  }
+  function claimDaily(){
+    var d = dailyState();
+    var today = todayStr();
+    if (d.lastClaimDate === today) return null; // already claimed today — no double-pay
+    if (d.lastClaimDate === yesterdayStr()) {
+      d.streak = (d.streak || 0) + 1;
+      d.streakDay = (d.streakDay % 7) + 1;
+    } else {
+      d.streak = 1;
+      d.streakDay = 1;
+    }
+    var amount = DAILY_REWARDS[d.streakDay - 1];
+    d.lastClaimDate = today;
+    var milestone = 0;
+    STREAK_MILESTONES.forEach(function(m){
+      if (d.streak >= m && d.milestonesHit.indexOf(m) < 0) { d.milestonesHit.push(m); milestone = m; }
+    });
+    saveDaily(d);
+    var w = load();
+    w.daily += amount; w.streak = d.streak; w.lastDay = today; save(w);
+    render();
+    return { amount: amount, day: d.streakDay, streak: d.streak, milestone: milestone };
+  }
+  function msToNextDay(){
+    var now = new Date();
+    var next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+    return next - now.getTime();
+  }
+  function fmtCountdown(ms){
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return h + "h " + ("0" + m).slice(-2) + "m " + ("0" + sec).slice(-2) + "s";
+  }
+  function renderDaily(){
+    var grid = document.getElementById("sf-daily-grid");
+    var btn = document.getElementById("sf-daily-claim");
+    var nextEl = document.getElementById("sf-daily-next");
+    var badge = document.getElementById("sf-badge");
+    if (!grid || !btn || !nextEl) return;
+    var d = dailyState();
+    var claimedToday = d.lastClaimDate === todayStr();
+    var cd = claimDay();
+    var html = "";
+    for (var i = 1; i <= 7; i++) {
+      var cls = "sf-daily-cell";
+      if (claimedToday) {
+        if (i <= d.streakDay) cls += " done";
+      } else {
+        if (i < cd) cls += " done";
+        else if (i === cd) cls += " today";
+      }
+      html += '<div class="' + cls + '">Day ' + i + "<b>+" + DAILY_REWARDS[i - 1] + "</b></div>";
+    }
+    grid.innerHTML = html;
+    if (badge) badge.classList.toggle("sf-claimable", !claimedToday);
+    if (!claimedToday) {
+      btn.style.display = "block";
+      btn.textContent = "▶ Watch ad & claim +" + DAILY_REWARDS[cd - 1] + " sats";
+      nextEl.innerHTML = "Come back tomorrow for <b>+" + tomorrowReward().amount + " sats</b> (Day " + tomorrowReward().day + ")";
+    } else {
+      btn.style.display = "none";
+      var tr = tomorrowReward();
+      nextEl.innerHTML = "Tomorrow: <b>+" + tr.amount + " sats</b> (Day " + tr.day + ") — next reward in <b>" + fmtCountdown(msToNextDay()) + "</b>";
+    }
+  }
+  function grantDailyClaim(){
+    var res = claimDaily();
+    if (!res) return null;
+    try { if (window.SatsFamilySound) SatsFamilySound.play(res.milestone ? "fanfare" : "daily"); } catch(e){}
+    try {
+      if (window.SatsFamilyFX) {
+        var badge = document.getElementById("sf-badge");
+        if (badge) {
+          var r = badge.getBoundingClientRect();
+          SatsFamilyFX.confetti(r.left + r.width / 2, r.top + r.height / 2, res.milestone ? 40 : 26);
+          SatsFamilyFX.pulse(badge);
+        }
+      }
+    } catch(e){}
+    toast(res.milestone
+      ? "🔥 " + res.milestone + "-day streak! Day " + res.day + " reward: +" + res.amount + " sats"
+      : "🎁 Day " + res.day + " reward: +" + res.amount + " sats — come back tomorrow!");
+    return res;
+  }
+
+  // ---- Daily-claim ad gate ----
+  // Tapping Claim opens this modal first; the reward is granted only after
+  // the rewarded ad completes (or, while ADS_LIVE is false, after the honest
+  // placeholder countdown). Cancelling (✕ / backdrop) never grants, and a
+  // provider promise resolving after cancel is ignored via the token check.
+  var adState = null; // { busy, timer, token }
+  var adSeq = 0;
+  function adEl(id){ return document.getElementById(id); }
+  function adProvider(){
+    return (window.SatsFamilyAds && typeof window.SatsFamilyAds.showRewarded === "function")
+      ? window.SatsFamilyAds : null;
+  }
+  function adError(msg){
+    var el = adEl("sf-ad-error");
+    if (el) { el.textContent = msg || ""; el.style.display = msg ? "block" : "none"; }
+  }
+  function closeAdGate(){
+    if (adState && adState.timer) { clearInterval(adState.timer); adState.timer = null; }
+    adState = null;
+    var ov = adEl("sf-ad-overlay");
+    if (ov) ov.style.display = "none";
+  }
+  function openAdGate(){
+    var cd = claimDay();
+    if (!cd) return; // already claimed today
+    closeAdGate();
+    adState = { busy: false, timer: null, token: ++adSeq };
+    var txt = adEl("sf-ad-text");
+    if (txt) txt.textContent = anyNoAdsOwned()
+      ? "You own Remove Ads — claim your +" + DAILY_REWARDS[cd - 1] + " sats, no ad needed"
+      : (adsLive() && adProvider())
+      ? "Tap Watch — you'll go to the home page where the ad plays. Your +" + DAILY_REWARDS[cd - 1] + " sats are claimed only if an ad actually plays"
+      : "Watch a short ad to claim your +" + DAILY_REWARDS[cd - 1] + " sats";
+    var stage = adEl("sf-ad-stage"); if (stage) stage.style.display = "none";
+    var watch = adEl("sf-ad-watch");
+    if (watch) { watch.disabled = false; watch.textContent = anyNoAdsOwned() ? "Claim +" + DAILY_REWARDS[cd - 1] + " sats" : "▶ Watch ad"; watch.style.display = "block"; }
+    adError("");
+    var ov = adEl("sf-ad-overlay");
+    if (ov) ov.style.display = "flex";
+  }
+  function adGrant(token){
+    if (!adState || adState.token !== token) return; // cancelled meanwhile
+    closeAdGate();
+    grantDailyClaim();
+  }
+  function adFail(token, msg){
+    if (!adState || adState.token !== token) return;
+    adState.busy = false;
+    var watch = adEl("sf-ad-watch");
+    if (watch) { watch.disabled = false; watch.textContent = "▶ Watch ad"; watch.style.display = "block"; }
+    adError(msg || "Ad not completed — try again");
+  }
+  function runPlaceholderAd(token){
+    var stage = adEl("sf-ad-stage");
+    var countEl = adEl("sf-ad-count");
+    var watch = adEl("sf-ad-watch");
+    if (watch) watch.style.display = "none";
+    if (stage) stage.style.display = "block";
+    var left = 3;
+    if (countEl) countEl.textContent = left;
+    adState.timer = setInterval(function(){
+      if (!adState || adState.token !== token) return;
+      left--;
+      if (left <= 0) {
+        clearInterval(adState.timer); adState.timer = null;
+        adGrant(token);
+      } else if (countEl) {
+        countEl.textContent = left;
+      }
+    }, 1000);
+  }
+  function runAd(){
+    if (!adState || adState.busy) return; // double-tap guard
+    adState.busy = true;
+    var token = adState.token;
+    adError("");
+    var watch = adEl("sf-ad-watch");
+    if (watch) { watch.disabled = true; watch.textContent = "Loading ad…"; }
+    if (anyNoAdsOwned()) { adGrant(token); return; } // paid to skip ads — no ad needed
+    var prov = adProvider();
+    if (adsLive() && prov) {
+      var p;
+      try { p = prov.showRewarded(); } catch(e){ adFail(token); return; }
+      Promise.resolve(p).then(function(ok){
+        if (ok === true) adGrant(token); else adFail(token);
+      }).catch(function(){ adFail(token); });
+    } else if (!adsLive()) {
+      runPlaceholderAd(token);
+    } else {
+      // ADS_LIVE but no provider wired — never grant without an ad.
+      adFail(token, "Ads are unavailable right now — try again soon");
+    }
+  }
+  (function wireDailyClaim(){
+    var btn = document.getElementById("sf-daily-claim");
+    if (btn) btn.addEventListener("click", openAdGate);
+    var watch = adEl("sf-ad-watch");
+    if (watch) watch.addEventListener("click", runAd);
+    var x = adEl("sf-ad-close");
+    if (x) x.addEventListener("click", closeAdGate);
+    var ov = adEl("sf-ad-overlay");
+    if (ov) ov.addEventListener("click", function(ev){ if (ev.target === ov) closeAdGate(); });
+  })();
+  window.SatsFamilyDaily = {
+    claim: claimDaily, state: dailyState, claimable: dailyClaimable,
+    claimDay: claimDay, REWARDS: DAILY_REWARDS,
+    openAdGate: openAdGate, closeAdGate: closeAdGate
+  };
+
+  // ---- Interstitial ad breaks + upgrade proposal ----
+  // Games call SatsFamilyShowInterstitial() at natural breaks ONLY
+  // (level-up, game-over panel, quest/mission claim, prestige). LIVE (2026-12-06):
+  // the Monetag vignette shows real ads automatically on page navigation; no
+  // on-demand trigger exists, so breaks CANNOT force a real ad. Instead a break
+  // shows an UPGRADE PROPOSAL (Remove Ads / VIP) — the "ad proposal" the owner
+  // asked for — capped at most once per 3 minutes, never two in a row, always
+  // skippable, never blocking the game. VIP does NOT remove proposals (VIP = 2x
+  // earn); only a verified "noads" entitlement (Remove Ads purchase) skips them.
+  var INT_MIN_GAP_MS = 90000;
+  var PROP_MIN_GAP_MS = 180000; // upgrade proposal: at most once per 3 min
+  var INT_TIMEOUT_MS = 15000;
+  var lastInterstitialAt = 0;
+  var lastProposalAt = 0;
+  var intShowing = false;
+  function intProvider(){
+    return (window.SatsFamilyAds && typeof window.SatsFamilyAds.showInterstitial === "function")
+      ? window.SatsFamilyAds : null;
+  }
+  function noAdsOwned(){
+    try { return !!premState(game).noads; } catch(e){ return false; }
+  }
+  function showPlaceholderInterstitial(){
+    return new Promise(function(resolve){
+      var ov = adEl("sf-int-overlay");
+      var closeBtn = adEl("sf-int-close");
+      var countEl = adEl("sf-int-count");
+      if (!ov) { resolve(); return; }
+      var left = 3, done = false;
+      if (countEl) countEl.textContent = left;
+      if (closeBtn) closeBtn.disabled = true;
+      ov.style.display = "flex";
+      var iv = setInterval(function(){
+        left--;
+        if (left <= 0) finish();
+        else if (countEl) countEl.textContent = left;
+      }, 1000);
+      var enableTimer = setTimeout(function(){ if (closeBtn) closeBtn.disabled = false; }, 1000);
+      function finish(){
+        if (done) return; done = true;
+        clearInterval(iv); clearTimeout(enableTimer);
+        ov.style.display = "none";
+        if (closeBtn) closeBtn.removeEventListener("click", finish);
+        resolve();
+      }
+      if (closeBtn) closeBtn.addEventListener("click", finish);
+    });
+  }
+  function showUpgradeProposal(){
+    return new Promise(function(resolve){
+      var ov = adEl("sf-int-overlay");
+      var card = document.getElementById("sf-int-card");
+      if (!ov || !card) { resolve(); return; }
+      var done = false;
+      var origHtml = card.innerHTML;
+      var vipOn = false;
+      try { vipOn = vipActive(game); } catch(e){}
+      card.innerHTML =
+        '<button id="sf-int-close" type="button" aria-label="Close" disabled>✕</button>' +
+        '<div class="sf-ad-ph-icon">🚫</div>' +
+        '<div class="sf-ad-ph-title">Tired of ads?</div>' +
+        '<div class="sf-ad-ph-sub">Remove ads forever — or go VIP for 2× earning. One tap, pay with crypto.</div>' +
+        '<button type="button" id="sf-prop-noads" class="sf-pay-main">🚫 Remove Ads — $6.99</button>' +
+        (vipOn ? '' : '<button type="button" id="sf-prop-vip" class="sf-pay-main" style="background:#fbbf24">👑 VIP 2× — $4.99 / 30 days</button>') +
+        '<button type="button" id="sf-prop-skip" class="sf-pay-link">Not now — keep playing</button>';
+      var closeBtn = document.getElementById("sf-int-close");
+      if (closeBtn) closeBtn.disabled = true;
+      ov.style.display = "flex";
+      var enableTimer = setTimeout(function(){ var b = document.getElementById("sf-int-close"); if (b) b.disabled = false; }, 1000);
+      var timeout = setTimeout(finish, INT_TIMEOUT_MS);
+      function finish(){
+        if (done) return; done = true;
+        clearTimeout(enableTimer); clearTimeout(timeout);
+        ov.style.display = "none";
+        card.innerHTML = origHtml;
+        resolve();
+      }
+      var noadsBtn = document.getElementById("sf-prop-noads");
+      if (noadsBtn) noadsBtn.addEventListener("click", function(){
+        finish();
+        if (window.SatsFamilyPay) SatsFamilyPay.open({
+          game: game, pack: "noads", packName: "Remove Ads", priceLabel: "$6.99",
+          fallbackUrl: null,
+          onVerified: function(){
+            checkEntitlements(function(ent, res){
+              if (res && res.granted && res.granted.length) toast("✅ Ads removed — enjoy the game!");
+              render();
+            });
+          }
+        });
+      });
+      var vipBtn = document.getElementById("sf-prop-vip");
+      if (vipBtn) vipBtn.addEventListener("click", function(){
+        finish();
+        if (window.SatsFamilyPay) SatsFamilyPay.open({
+          game: game, pack: "vip", packName: "VIP (30 days)", priceLabel: "$4.99",
+          fallbackUrl: null,
+          onVerified: function(){
+            checkEntitlements(function(ent, res){
+              if (res && res.granted && res.granted.length) toast("✅ VIP active — 2× earning!");
+              render();
+            });
+          }
+        });
+      });
+      var skipBtn = document.getElementById("sf-prop-skip");
+      if (skipBtn) skipBtn.addEventListener("click", finish);
+      if (closeBtn) closeBtn.addEventListener("click", finish);
+    });
+  }
+  window.SatsFamilyShowInterstitial = function(){
+    try {
+      if (intShowing) return Promise.resolve();   // one break at a time
+      if (adState) return Promise.resolve();      // daily-claim gate is open
+      if (noAdsOwned()) return Promise.resolve(); // Remove Ads entitlement
+      var now = Date.now();
+      if (now - lastInterstitialAt < INT_MIN_GAP_MS) return Promise.resolve(); // capped — skip silently
+      var prov = intProvider();
+      if (adsLive() && !prov) {
+        // Live: no on-demand ad exists, so the break shows the upgrade
+        // proposal instead (max once per 3 min) — never a silent dead moment.
+        if (now - lastProposalAt < PROP_MIN_GAP_MS) return Promise.resolve();
+        intShowing = true;
+        lastInterstitialAt = now;
+        lastProposalAt = now;
+        return showUpgradeProposal().catch(function(){}).then(function(){ intShowing = false; });
+      }
+      intShowing = true;
+      lastInterstitialAt = now;
+      var p;
+      if (adsLive() && prov) {
+        try { p = Promise.resolve(prov.showInterstitial()); }
+        catch(e){ p = Promise.resolve(); }
+        p = Promise.race([p, new Promise(function(res){ setTimeout(res, INT_TIMEOUT_MS); })]);
+      } else {
+        p = showPlaceholderInterstitial();
+      }
+      return p.catch(function(){}).then(function(){ intShowing = false; });
+    } catch(e){
+      intShowing = false;
+      return Promise.resolve();
+    }
+  };
+  // Pending rewarded-claim from the Monetag navigation gate (see showRewarded):
+  // after the home page loads, grant the daily claim ONLY if a vignette
+  // actually played on this load (max ~12s wait). If Monetag served nothing
+  // (frequency-capped), the claim stays claimable for a later try — never
+  // credit without an ad (owner feedback 2026-12-06).
+  (function grantPendingReward(){
+    var raw = null;
+    try { raw = localStorage.getItem(PENDING_REWARD_KEY); } catch(e){}
+    if (!raw) return;
+    try { localStorage.removeItem(PENDING_REWARD_KEY); } catch(e){}
+    var flag = null;
+    try { flag = JSON.parse(raw); } catch(e){}
+    if (!flag) return;
+    if (typeof claimDay !== "function" || flag.day !== claimDay()) return; // stale (another day)
+    if (!dailyClaimable()) return;
+    waitForVignette(12000).then(function(seen){
+      if (!seen) {
+        setTimeout(function(){ toast("📺 No ad played this time — your daily reward is still waiting. Try again in a bit!"); }, 600);
+        return;
+      }
+      if (!dailyClaimable()) return;
+      grantDailyClaim(); // toasts + confetti itself
+    });
+  })();
+  // Announce (don't auto-pay) a claimable daily reward.
+  (function announceDaily(){
+    if (!dailyClaimable()) return;
+    var cd = claimDay();
+    setTimeout(function(){ toast("🎁 Daily reward ready — tap ⚡ to claim +" + DAILY_REWARDS[cd - 1] + " sats!"); }, 800);
+  })();
+
+  // Premium state (per game — "this game only"): satsFamilyPremium_v1
+  // { rush:{starter,starterApplied,vipUntil,vipAppliedUntil,vipDailyLast},
+  //   merge:{starter,starterApplied,vipUntil,vipAppliedUntil},
+  //   block:{starter,starterApplied,vipUntil,vipAppliedUntil},
+  //   crush:{starter,starterApplied,vipUntil,vipAppliedUntil} }
+  // Local state is only set from SERVER-VERIFIED entitlements (NOWPayments IPN).
+  // "Applied" flags mark one-time benefits already granted on this device.
+  var PKEY = "satsFamilyPremium_v1";
+  function loadPremium(){
+    try { var p = JSON.parse(localStorage.getItem(PKEY) || "null"); if (p && typeof p === "object") return p; } catch(e){}
+    return {};
+  }
+  function savePremium(p){ try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch(e){} }
+  function premState(g){
+    var p = loadPremium()[g] || {};
+    return {
+      starter: !!p.starter,
+      // Legacy v1 state had no applied flag: starter=true meant benefits were granted.
+      starterApplied: (p.starterApplied === undefined ? !!p.starter : !!p.starterApplied),
+      vipUntil: (typeof p.vipUntil === "number" ? p.vipUntil : 0),
+      vipAppliedUntil: (typeof p.vipAppliedUntil === "number" ? p.vipAppliedUntil : 0),
+      vipDailyLast: p.vipDailyLast || "",
+      // Remove Ads entitlement (live 2026-12-06, $6.99): when a verified
+      // purchase sets this, interstitial breaks are skipped for that game,
+      // and the vignette loader skips the site-wide ad if ANY game has it.
+      noads: !!p.noads
+    };
+  }
+  function setPrem(g, patch){
+    var all = loadPremium(), p = all[g] || {};
+    for (var k in patch) p[k] = patch[k];
+    all[g] = p; savePremium(all);
+  }
+  function vipActive(g){ return premState(g).vipUntil > Date.now(); }
+
+  // Apply server-verified entitlements. Merge/Block/Crush benefits are granted
+  // here (shared wallet buckets); Sats Rush benefits are granted by game.html,
+  // so here we only mirror its entitlement flags.
+  function applyEntitlements(ent){
+    if (!ent) return { changed: false, granted: [] };
+    var changed = false, granted = [];
+    ["merge", "block", "crush", "boss", "kitchen"].forEach(function(g){
+      var e = ent[g]; if (!e) return;
+      var st = premState(g);
+      if (e.starter && !st.starterApplied) {
+        var w = load(); w[g] = (w[g] || 0) + 500; save(w);
+        setPrem(g, { starter: true, starterApplied: true });
+        changed = true; granted.push(g + ":starter");
+      } else if (!!e.starter !== st.starter) {
+        setPrem(g, { starter: !!e.starter }); changed = true;
+      }
+      var sv = (typeof e.vipUntil === "number" ? e.vipUntil : 0);
+      if (sv !== st.vipUntil) { setPrem(g, { vipUntil: sv }); changed = true; }
+      if (sv > st.vipAppliedUntil) {
+        setPrem(g, { vipAppliedUntil: sv });
+        if (sv > Date.now()) granted.push(g + ":vip");
+      }
+      if (!!e.noads !== st.noads) {
+        setPrem(g, { noads: !!e.noads }); changed = true;
+        if (e.noads) granted.push(g + ":noads");
+      }
+    });
+    var er = ent.rush;
+    if (er) {
+      var sr = premState("rush"), patch = {};
+      if (!!er.starter !== sr.starter) patch.starter = !!er.starter;
+      var svr = (typeof er.vipUntil === "number" ? er.vipUntil : 0);
+      if (svr !== sr.vipUntil) patch.vipUntil = svr;
+      if (!!er.noads !== sr.noads) patch.noads = !!er.noads;
+      if (Object.keys(patch).length) { setPrem("rush", patch); changed = true; }
+    }
+    if (changed) {
+      render();
+      try { window.dispatchEvent(new Event("satsfamily:premium")); } catch(e){}
+    }
+    return { changed: changed, granted: granted };
+  }
+
+  function fetchEntitlements(cb){
+    var url = API_BASE + "/.netlify/functions/entitlements?playerId=" + encodeURIComponent(playerId());
+    fetch(url).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ cb(d && d.entitlements ? d.entitlements : null); })
+      .catch(function(){ cb(null); });
+  }
+  function checkEntitlements(cb){
+    fetchEntitlements(function(ent){
+      var res = ent ? applyEntitlements(ent) : { changed: false, granted: [] };
+      if (cb) cb(ent, res);
+    });
+  }
+
+  window.SatsFamilyPremium = {
+    state: function(g){
+      var st = premState(g);
+      return { starter: st.starter, vipUntil: st.vipUntil, vipActive: st.vipUntil > Date.now() };
+    },
+    check: checkEntitlements,
+    fetchEntitlements: fetchEntitlements,
+    applyEntitlements: applyEntitlements
+  };
+  window.SatsFamilyToast = toast;
+
+  // ---- In-game payment panel (window.SatsFamilyPay) ----
+  // Players pay a NOWPayments address from their own wallet without leaving
+  // the game (NOWPayments' hosted page renders blank/slow on many phones).
+  // The entitlement is still granted server-side by the IPN on "finished";
+  // opts.onVerified then runs the game's normal entitlements check/apply.
+  var PAY_CURRENCIES = [
+    { code: "usdtbsc", label: "USDT (BSC)" },
+    { code: "btc", label: "BTC" },
+    { code: "ltc", label: "LTC" },
+    { code: "trx", label: "TRX" },
+    { code: "doge", label: "DOGE" },
+    { code: "eth", label: "ETH" }
+  ];
+  function payCurrencyLabel(code){
+    for (var i = 0; i < PAY_CURRENCIES.length; i++) if (PAY_CURRENCIES[i].code === code) return PAY_CURRENCIES[i].label;
+    return String(code || "").toUpperCase();
+  }
+  function fmtAmount(n){
+    var v = Number(n);
+    if (!isFinite(v)) return String(n);
+    var s = String(v);
+    if (s.indexOf("e") >= 0 || s.indexOf("E") >= 0) s = v.toFixed(8).replace(/0+$/, "").replace(/\.$/, "");
+    return s;
+  }
+  var payState = null; // { opts, currency, payment, pollTimer, done }
+
+  function payEl(id){ return document.getElementById(id); }
+  function stopPolling(){
+    if (payState && payState.pollTimer) { clearInterval(payState.pollTimer); payState.pollTimer = null; }
+  }
+  function closePay(){
+    stopPolling();
+    payState = null;
+    var ov = payEl("sf-pay-overlay");
+    if (ov) ov.style.display = "none";
+  }
+  function payStatus(html){ var el = payEl("sf-pay-status"); if (el) el.innerHTML = html; }
+  function payError(msg){ var el = payEl("sf-pay-error"); if (el) { el.textContent = msg || ""; el.style.display = msg ? "block" : "none"; } }
+
+  function renderPayStep1(){
+    var o = payState.opts;
+    var body = payEl("sf-pay-body");
+    var btns = PAY_CURRENCIES.map(function(c){
+      var sel = c.code === payState.currency ? " sel" : "";
+      return '<button type="button" class="sf-pay-cur' + sel + '" data-cur="' + c.code + '">' + c.label + '</button>';
+    }).join("");
+    body.innerHTML =
+      '<p class="sf-pay-pack">' + o.packName + ' — <b>' + o.priceLabel + '</b></p>' +
+      '<p class="sf-pay-note">Pay with crypto from your own wallet. Pick a coin:</p>' +
+      '<div class="sf-pay-grid">' + btns + '</div>' +
+      '<div id="sf-pay-error" class="sf-pay-err" style="display:none"></div>' +
+      '<button type="button" id="sf-pay-create" class="sf-pay-main">Create payment</button>' +
+      '<button type="button" id="sf-pay-fallback" class="sf-pay-link">Pay on NOWPayments page instead →</button>';
+    Array.prototype.forEach.call(body.querySelectorAll(".sf-pay-cur"), function(b){
+      b.addEventListener("click", function(){
+        payState.currency = b.getAttribute("data-cur");
+        Array.prototype.forEach.call(body.querySelectorAll(".sf-pay-cur"), function(x){
+          x.classList.toggle("sel", x.getAttribute("data-cur") === payState.currency);
+        });
+      });
+    });
+    payEl("sf-pay-create").addEventListener("click", createPayment);
+    payEl("sf-pay-fallback").addEventListener("click", payViaInvoicePage);
+  }
+
+  function createPayment(){
+    var o = payState.opts;
+    var btn = payEl("sf-pay-create");
+    if (btn) { btn.disabled = true; btn.textContent = "Creating payment…"; }
+    payError("");
+    fetch(API_BASE + "/.netlify/functions/create-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ playerId: playerId(), game: o.game, pack: o.pack, payCurrency: payState.currency })
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(d){ return { ok: r.ok, d: d }; });
+    }).then(function(res){
+      if (!payState) return; // panel closed meanwhile
+      if (res.ok && res.d && res.d.payment_id && res.d.pay_address) {
+        payState.payment = res.d;
+        renderPayStep2();
+        startPolling();
+      } else {
+        if (btn) { btn.disabled = false; btn.textContent = "Create payment"; }
+        payError((res.d && res.d.error) ? res.d.error : "Couldn't create the payment — try again in a bit");
+      }
+    }).catch(function(){
+      if (!payState) return;
+      if (btn) { btn.disabled = false; btn.textContent = "Create payment"; }
+      payError("Couldn't reach the payment server — check your connection and try again");
+    });
+  }
+
+  function copyFallback(text){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch(e){}
+  }
+
+  function renderPayStep2(){
+    var p = payState.payment;
+    var body = payEl("sf-pay-body");
+    var amount = fmtAmount(p.pay_amount);
+    var curLabel = payCurrencyLabel(p.pay_currency);
+    var qrHtml = "";
+    try {
+      if (window.qrcode) {
+        var qr = window.qrcode(0, "M");
+        qr.addData(String(p.pay_address));
+        qr.make();
+        qrHtml = qr.createSvgTag(6, 12);
+      }
+    } catch(e){ qrHtml = ""; }
+    body.innerHTML =
+      '<p class="sf-pay-note">Send exactly:</p>' +
+      '<div class="sf-pay-amount">' + amount + ' ' + curLabel + '</div>' +
+      '<p class="sf-pay-note">to this address:</p>' +
+      '<div class="sf-pay-addr" id="sf-pay-addr">' + p.pay_address + '</div>' +
+      '<button type="button" id="sf-pay-copy" class="sf-pay-main">Copy address</button>' +
+      (qrHtml ? '<div class="sf-pay-qr">' + qrHtml + '</div>' : '') +
+      '<div id="sf-pay-status" class="sf-pay-status">⏳ Waiting for payment…</div>' +
+      '<p class="sf-pay-note">Payment ID ' + p.payment_id + ' · Send the exact amount in one transaction. This page updates automatically — no need to refresh.</p>' +
+      '<div id="sf-pay-error" class="sf-pay-err" style="display:none"></div>';
+    payEl("sf-pay-copy").addEventListener("click", function(){
+      var done = function(){ var b = payEl("sf-pay-copy"); if (b) { b.textContent = "Copied ✓"; setTimeout(function(){ if (b) b.textContent = "Copy address"; }, 1800); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(String(p.pay_address)).then(done).catch(function(){ copyFallback(p.pay_address); done(); });
+      } else { copyFallback(p.pay_address); done(); }
+    });
+  }
+
+  function startPolling(){
+    stopPolling();
+    pollOnce();
+    payState.pollTimer = setInterval(pollOnce, 10000);
+  }
+  function pollOnce(){
+    if (!payState || !payState.payment || payState.done) return;
+    var pid = payState.payment.payment_id;
+    fetch(API_BASE + "/.netlify/functions/payment-status?paymentId=" + encodeURIComponent(pid))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (!payState || !payState.payment || String(payState.payment.payment_id) !== String(pid)) return;
+        if (!d || !d.payment_status) return; // transient error — keep polling
+        handleStatus(d.payment_status);
+      })
+      .catch(function(){ /* transient — keep polling */ });
+  }
+  function handleStatus(status){
+    if (status === "waiting") {
+      payStatus("⏳ Waiting for payment…");
+    } else if (status === "confirming") {
+      payStatus("🔍 Payment detected — confirming on the network…");
+    } else if (status === "confirmed" || status === "sending") {
+      payStatus("⏳ Confirming… almost there");
+    } else if (status === "partially_paid") {
+      payStatus("⚠️ Partial payment received — send the remaining amount to the same address");
+    } else if (status === "finished") {
+      payState.done = true;
+      stopPolling();
+      payStatus("✅ Payment complete!");
+      var cb = payState.opts.onVerified;
+      if (typeof cb === "function") { try { cb(); } catch(e){} }
+      else checkEntitlements(function(ent, res){ if (res && res.granted && res.granted.length) toast("✅ Payment verified — premium unlocked!"); });
+      setTimeout(closePay, 2500);
+    } else if (status === "expired" || status === "failed" || status === "refunded") {
+      payState.done = true;
+      stopPolling();
+      payStatus(status === "expired" ? "⌛ This payment expired — no funds were taken." : "❌ This payment didn't go through.");
+      var body = payEl("sf-pay-body");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sf-pay-main"; b.textContent = "Try again";
+      b.addEventListener("click", function(){ payState.done = false; payState.payment = null; renderPayStep1(); });
+      body.appendChild(b);
+    }
+  }
+
+  function payViaInvoicePage(){
+    var o = payState.opts;
+    var btn = payEl("sf-pay-fallback");
+    if (btn) { btn.disabled = true; btn.textContent = "Opening payment page…"; }
+    payError("");
+    function unavailable(){
+      if (btn) { btn.disabled = false; btn.textContent = "Pay on NOWPayments page instead →"; }
+      payError("Payments are temporarily unavailable — try again soon");
+    }
+    fetch(API_BASE + "/.netlify/functions/create-invoice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ playerId: playerId(), game: o.game, pack: o.pack })
+    }).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (d && d.invoice_url) { window.location.href = d.invoice_url; return; }
+        if (o.fallbackUrl) { window.location.href = o.fallbackUrl; return; }
+        unavailable();
+      })
+      .catch(function(){
+        if (o.fallbackUrl) { window.location.href = o.fallbackUrl; return; }
+        unavailable();
+      });
+  }
+
+  window.SatsFamilyPay = {
+    open: function(opts){
+      if (!opts || !opts.game || !opts.pack) return;
+      closePay();
+      payState = { opts: opts, currency: "usdtbsc", payment: null, pollTimer: null, done: false };
+      var title = payEl("sf-pay-title");
+      if (title) title.textContent = "Pay with crypto";
+      renderPayStep1();
+      var ov = payEl("sf-pay-overlay");
+      if (ov) ov.style.display = "flex";
+    },
+    close: closePay
+  };
+  // Wire overlay close (× button + backdrop click) once.
+  (function wirePayClose(){
+    var ov = payEl("sf-pay-overlay");
+    var x = payEl("sf-pay-close");
+    if (x) x.addEventListener("click", closePay);
+    if (ov) ov.addEventListener("click", function(ev){ if (ev.target === ov) closePay(); });
+  })();
+
+  // Earn sats: games call SatsFamilyEarn(points, game) on scoring events.
+  // Order: base points -> VIP 2x (that game only) -> balance taper -> daily cap.
+  // Points past the cap do not bank into tomorrow.
+  window.SatsFamilyEarn = function(pts, g){
+    if (!pts || pts <= 0 || (g !== "merge" && g !== "block" && g !== "crush" && g !== "boss" && g !== "kitchen")) return;
+    var w = load();
+    var eff = pts * (vipActive(g) ? 2 : 1) * taperMult(totalBalance(w));
+    var total = eff + w.carry;
+    var sats = Math.floor(total / PTS_PER_SAT[g]);
+    w.carry = total - sats * PTS_PER_SAT[g];
+    if (sats > 0) {
+      var allowed = window.SatsFamilyCapTake(g, sats);
+      if (allowed < sats) w.carry = 0;
+      if (allowed > 0) { w[g] = (w[g] || 0) + allowed; save(w); toast("⚡ +" + allowed + " sats"); render(); return; }
+    }
+    save(w);
+  };
+
+  // Auto-check verified entitlements once on load. Returning from payment
+  // (?paid=starter|vip) only triggers verification checks — never a blind
+  // unlock — and retries a few times because the IPN can lag behind.
+  (function initEntitlements(){
+    var hasPaid = /[?&]paid=(starter|vip)\b/.test(location.search);
+    if (hasPaid) {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.delete("paid");
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch(e){}
+    }
+    var tries = hasPaid ? 4 : 1;
+    (function attempt(n){
+      checkEntitlements(function(ent, res){
+        if (res && res.granted && res.granted.length) {
+          toast("✅ Payment verified — premium unlocked!");
+        } else if (n < tries) {
+          setTimeout(function(){ attempt(n + 1); }, 4000);
+        }
+      });
+    })(1);
+  })();
+
+  // Badge toggle + live refresh
+  var panel = document.getElementById("sf-panel");
+  document.getElementById("sf-badge").addEventListener("click", function(){
+    panel.style.display = panel.style.display === "block" ? "none" : "block";
+    render();
+  });
+  document.getElementById("sf-top-upgrade").addEventListener("click", function(){
+    panel.style.display = "none";
+    showUpgradeProposal();
+  });
+  document.getElementById("sf-top-withdraw").addEventListener("click", function(){
+    panel.style.display = "block";
+    render();
+    var form = document.getElementById("sf-wd-form");
+    if (form) { form.scrollIntoView({block:"center"}); var inp = form.querySelector("input[name=lightning_address]"); if (inp) inp.focus(); }
+  });
+  var wdForm = document.getElementById("sf-wd-form");
+  if (wdForm) wdForm.addEventListener("submit", function(ev){
+    var w = load(), total = rushWallet() + w.merge + w.block + (w.crush || 0) + (w.boss || 0) + (w.kitchen || 0) + w.daily;
+    if (total < 1000) { ev.preventDefault(); toast("Minimum withdrawal is 1,000 sats — keep playing!"); }
+  });
+  if (location.search.indexOf("withdrawal=sent") >= 0) setTimeout(function(){ toast("✅ Withdrawal request sent — we review and pay manually"); }, 600);
+  if (location.search.indexOf("withdrawal=error") >= 0) setTimeout(function(){ toast("⚠️ Withdrawal request couldn't be sent — check your Lightning address and balance"); }, 600);
+  setInterval(render, 3000);
+  render();
+})();
+</script>
+<script>
+(function(){
+  // Online-only gate: block play while offline (ads can't run offline).
+  var overlay = document.getElementById("sf-offline-overlay");
+  if (!overlay) return;
+  function check(){
+    overlay.style.display = navigator.onLine ? "none" : "flex";
+  }
+  document.getElementById("sf-offline-retry").addEventListener("click", check);
+  window.addEventListener("offline", check);
+  window.addEventListener("online", check);
+  setInterval(check, 15000);
+  check();
+})();
+</script>
+<script>
+(function(){
+  // Player identity: auto-generated username + optional local email sign-up.
+  var NAME_KEY = "satsFamilyUsername_v1";
+  var EMAIL_KEY = "satsFamilyEmail_v1";
+  var ADJ = ["Swift","Brave","Lucky","Cosmic","Golden","Turbo","Happy","Clever","Mighty","Sunny","Rapid","Bold","Jolly","Noble","Peppy","Witty"];
+  var ANIMAL = ["Fox","Panda","Tiger","Eagle","Wolf","Koala","Falcon","Otter","Lion","Zebra","Hawk","Bear","Lynx","Moose","Crane","Viper"];
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function generate(){ return pick(ADJ) + pick(ANIMAL) + (1000 + Math.floor(Math.random()*9000)); }
+  function validName(n){ return /^[A-Za-z0-9_-]{3,20}$/.test(n); }
+  function getName(){
+    var n = null;
+    try { n = localStorage.getItem(NAME_KEY); } catch(e){}
+    if (!n || !validName(n)) {
+      n = generate();
+      try { localStorage.setItem(NAME_KEY, n); } catch(e){}
+    }
+    return n;
+  }
+  function shortPid(){
+    var id = "";
+    try { id = (typeof window.SatsFamilyPlayerId === "function") ? window.SatsFamilyPlayerId() : (localStorage.getItem("satsFamilyPlayerId_v1") || ""); } catch(e){}
+    return id ? id.slice(0, 8) : "—";
+  }
+  var overlay = document.getElementById("sf-profile-overlay");
+  var topName = document.getElementById("sf-top-username");
+  var msg = document.getElementById("sf-profile-msg");
+  var err = document.getElementById("sf-profile-err");
+  function showMsg(t){ err.style.display = "none"; msg.textContent = t; msg.style.display = "block"; }
+  function showErr(t){ msg.style.display = "none"; err.textContent = t; err.style.display = "block"; }
+  function renderIdentity(){
+    var n = getName();
+    if (topName) topName.textContent = n;
+    document.getElementById("sf-profile-username").textContent = n;
+    document.getElementById("sf-profile-pid").textContent = shortPid();
+    document.getElementById("sf-profile-name-input").value = n;
+    var email = "";
+    try { email = localStorage.getItem(EMAIL_KEY) || ""; } catch(e){}
+    document.getElementById("sf-profile-email-input").value = email;
+  }
+  document.getElementById("sf-top-user").addEventListener("click", function(){
+    msg.style.display = "none"; err.style.display = "none";
+    renderIdentity();
+    overlay.style.display = "flex";
+  });
+  document.getElementById("sf-profile-close").addEventListener("click", function(){ overlay.style.display = "none"; });
+  overlay.addEventListener("click", function(ev){ if (ev.target === overlay) overlay.style.display = "none"; });
+  document.getElementById("sf-profile-name-save").addEventListener("click", function(){
+    var n = document.getElementById("sf-profile-name-input").value.trim();
+    if (!validName(n)) { showErr("Username must be 3-20 characters (letters, numbers, _ or -)."); return; }
+    try { localStorage.setItem(NAME_KEY, n); } catch(e){}
+    renderIdentity();
+    showMsg("✅ Username saved: " + n);
+  });
+  document.getElementById("sf-profile-email-save").addEventListener("click", function(){
+    var email = document.getElementById("sf-profile-email-input").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("Enter a valid email address."); return; }
+    try { localStorage.setItem(EMAIL_KEY, email); } catch(e){}
+    showMsg("✅ Account saved on this device — cloud sync coming soon");
+  });
+  window.SatsFamilyUsername = getName;
+  renderIdentity();
+})();
+</script>
+<!-- /SATS FAMILY WALLET -->
+
+<script>
+/* Premium UI — Block Rush only (payments verified server-side via Netlify Functions) */
+(function(){
+  "use strict";
+  var G = "block";
+  var FALLBACK = { starter: "https://nowpayments.io/payment/?iid=4456977343", vip: "https://nowpayments.io/payment/?iid=5138180976" };
+  var API_BASE = (location.protocol === "file:" || location.protocol === "content:") ? "https://satsrush.netlify.app" : "";
+  function fmtDate(ms){ return new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
+  function render(){
+    if (!window.SatsFamilyPremium) return;
+    var st = SatsFamilyPremium.state(G);
+    var ss = document.getElementById("brStarterState");
+    var vs = document.getElementById("brVipState");
+    var bb = document.getElementById("brBuyStarter");
+    var cb = document.getElementById("brCheckStarter");
+    if (ss) ss.textContent = st.starter ? "✅ Starter unlocked — +500 sats added" : "";
+    if (bb) bb.disabled = !!st.starter;
+    if (cb) cb.disabled = !!st.starter;
+    if (vs) vs.textContent = st.vipActive ? "✅ VIP active until " + fmtDate(st.vipUntil) : (st.vipUntil ? "VIP expired " + fmtDate(st.vipUntil) : "");
+  }
+  function buyInvoice(pack, btn){
+    if (btn) { btn.disabled = true; btn.textContent = "Creating invoice…"; }
+    function go(url){ window.location.href = url; }
+    function fail(){ go(FALLBACK[pack]); }
+    fetch(API_BASE + "/api/create-invoice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ playerId: window.SatsFamilyPlayerId ? SatsFamilyPlayerId() : "", game: G, pack: pack })
+    }).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if (d && d.invoice_url) go(d.invoice_url); else fail(); })
+      .catch(fail)
+      .then(function(){ if (btn) btn.textContent = "Buy — pay with crypto"; render(); });
+  }
+  function verifyAfterPay(){
+    var tries = 0;
+    (function attempt(){
+      if (!window.SatsFamilyPremium) return;
+      SatsFamilyPremium.check(function(ent, res){
+        render();
+        if (res && res.granted && res.granted.length) { if (window.SatsFamilyToast) SatsFamilyToast("✅ Payment verified — premium unlocked!"); return; }
+        if (res && res.changed) return;
+        if (++tries < 4) setTimeout(attempt, 4000);
+      });
+    })();
+  }
+  /* Primary flow: in-game payment panel; invoice page is the fallback. */
+  function buy(pack, btn){
+    if (!window.SatsFamilyPay) { buyInvoice(pack, btn); return; }
+    SatsFamilyPay.open({
+      game: G, pack: pack,
+      packName: pack === "starter" ? "Starter Pack" : "VIP (30 days)",
+      priceLabel: pack === "starter" ? "$0.99" : "$4.99",
+      fallbackUrl: FALLBACK[pack] || null,
+      onVerified: verifyAfterPay
+    });
+  }
+  function wireBuy(id, pack){
+    var b = document.getElementById(id);
+    if (b) b.addEventListener("click", function(){ buy(pack, b); });
+  }
+  function wireCheck(id){
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.addEventListener("click", function(){
+      if (!window.SatsFamilyPremium) return;
+      b.disabled = true; b.textContent = "Checking…";
+      SatsFamilyPremium.check(function(ent, res){
+        if (!ent) { if (window.SatsFamilyToast) SatsFamilyToast("Couldn't reach the payment server — try again soon"); }
+        else if (res && res.granted && res.granted.length) { if (window.SatsFamilyToast) SatsFamilyToast("✅ Payment verified — premium unlocked!"); }
+        else if (window.SatsFamilyToast) SatsFamilyToast("No verified payment found yet — if you just paid, give it a minute");
+        b.textContent = "Check payment";
+        render();
+      });
+    });
+  }
+  wireBuy("brBuyStarter", "starter");
+  wireBuy("brBuyVip", "vip");
+  wireCheck("brCheckStarter");
+  wireCheck("brCheckVip");
+  window.addEventListener("satsfamily:premium", render);
+  render();
+})();
+</script>
+
+</body>
+</html>

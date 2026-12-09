@@ -1,0 +1,18 @@
+# APKs are built locally, not versioned
+*.apk
+# deploy artifact
+sats-family-netlify-deploy.zip
+# logs and run artifacts
+*.log
+media-generation-*.json
+media-generation-last-upload-handles.json
+# local promo/research notes (not part of the site)
+ADS-RESEARCH-*.md
+PROMO-PACK.md
+SHARING-PLAN.md
+NOWPAYMENTS-RESTART.md
+openclaw-*.md
+# secrets / env
+.env
+.env.*
+node_modules/
