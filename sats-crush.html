@@ -2277,7 +2277,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var email = document.getElementById("sf-profile-email-input").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("Enter a valid email address."); return; }
     try { localStorage.setItem(EMAIL_KEY, email); } catch(e){}
-    showMsg("✅ Account saved on this device — cloud sync coming soon");
+    showMsg("✅ Account saved on this device");
   });
   window.SatsFamilyUsername = getName;
   renderIdentity();

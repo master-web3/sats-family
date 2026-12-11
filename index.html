@@ -33,7 +33,7 @@
 <div class="wrap">
   <div class="logo">PLAY GAMES <span>EARN FREE BITCOINS</span></div>
   <div class="tag">Six free games. One Bitcoin wallet.</div>
-  <div class="sub">Six addictive games — every Bitcoin sat you earn lands in the same wallet (bottom left ⚡).</div>
+  <div class="sub">Six fun games — every Bitcoin sat you earn lands in the same wallet (bottom left ⚡).</div>
 
   <div class="card">
     <div class="hook">Idle mining · flagship</div>
@@ -43,7 +43,7 @@
   </div>
 
   <div class="card">
-    <div class="hook">Merge puzzle · most addictive</div>
+    <div class="hook">Merge puzzle · fan favourite</div>
     <h2>🪙 Merge Mania</h2>
     <p>Merge coins up a 10-tier chain — Copper to Diamond. Energy refills over time, daily quests, a bonus chest every 45 seconds. Up to 1 Bitcoin sat per 100 points.</p>
     <a class="play" href="merge-mania.html">▶ Play free</a> <a class="play" style="background:#1f2937;color:#f9fafb" href="merge-mania.apk" download>⬇ Download Android app</a>
@@ -79,19 +79,12 @@
 
   <div class="card"><div class="hook">All-in-one</div><h2>⚡ Play Games Earn Free Bitcoins App</h2><p>All six games in one Android app, one shared wallet.</p><a class="play" href="sats-family.apk" download>⬇ Download Play Games Earn Free Bitcoins APK</a></div>
 
-  <div class="card">
-    <div class="hook">For developers · Coming soon</div>
-    <h2>🕹️ Submit Your Game</h2>
-    <p>Built a game? Soon you'll be able to submit it to the Play Games Earn Free Bitcoins arcade and let players earn Bitcoin in it too.</p>
-    <button class="play" disabled style="background:#1f2937;color:#6b7280;cursor:not-allowed;border:0;font:inherit">Submit Your Game</button>
-    <p style="color:#6b7280;font-size:13px;margin-top:8px">Developer submissions open soon.</p>
-  </div>
   <div class="how">
     <h3>How earning works</h3>
     <ul>
       <li><b>One wallet:</b> Bitcoin sats from all six games add up in the same balance — tap the ⚡ badge in any game to see it.</li>
       <li><b>Daily bonus:</b> +10 Bitcoin sats the first time you play each day, with a streak counter.</li>
-      <li><b>Honest payouts:</b> withdrawals open once game revenue (ads + VIP) covers them — we never pay out more than the games earn, and Bitcoin is never sold, only earned.</li>
+      <li><b>Withdraw:</b> reach 1,000 Bitcoin sats, request a withdrawal to your Lightning address. Manual processing: 1 to 48 hours.</li>
       <li><b>No install needed:</b> everything runs in your browser, even on cheap phones.</li>
     </ul>
   </div>
@@ -1703,7 +1696,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var email = document.getElementById("sf-profile-email-input").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("Enter a valid email address."); return; }
     try { localStorage.setItem(EMAIL_KEY, email); } catch(e){}
-    showMsg("✅ Account saved on this device — cloud sync coming soon");
+    showMsg("✅ Account saved on this device");
   });
   window.SatsFamilyUsername = getName;
   renderIdentity();

@@ -63,9 +63,9 @@
   .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
   .ctl{border:0;border-radius:16px;padding:20px 10px;font-size:21px;font-weight:900;cursor:pointer;font-family:inherit}
   .ctl small{display:block;font-size:12px;font-weight:700;margin-top:4px;opacity:.85}
-  .ctl.slack{background:#f59e0b;color:#111827}
+  .ctl.slack{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#111827;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
   .ctl.slack.active{background:#fbbf24;box-shadow:0 0 0 3px #fde68a,0 0 22px rgba(251,191,36,.55)}
-  .ctl.work{background:#1f2937;color:#f9fafb;border:1px solid #374151}
+  .ctl.work{background:linear-gradient(180deg,#374151,#1f2937);color:#f9fafb;border:1px solid #4b5563;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
   .ctl.work.active{background:#22c55e;color:#052e16;box-shadow:0 0 0 3px #86efac,0 0 22px rgba(34,197,94,.45)}
   .ctl:disabled{opacity:.45;cursor:not-allowed}
   .combo-line{height:24px;text-align:center;font-weight:900;color:#fbbf24;font-size:16px;margin:2px 0 8px}
@@ -161,8 +161,8 @@
   <div class="combo-line" id="comboLine"></div>
 
   <div class="controls">
-    <button type="button" class="ctl slack" id="btnSlack">😴 SLACK<small id="slackSub">tap to slack off</small></button>
-    <button type="button" class="ctl work active" id="btnWork">💼 WORK<small id="workSub">look busy</small></button>
+    <button type="button" class="ctl slack" id="btnSlack">😴 SLACK<small id="slackSub">tap to slack off &amp; earn</small></button>
+    <button type="button" class="ctl work active" id="btnWork">💼 WORK<small id="workSub">look busy — stay safe</small></button>
   </div>
 
   <div class="acts" id="actRow"></div>
@@ -2409,7 +2409,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var email = document.getElementById("sf-profile-email-input").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("Enter a valid email address."); return; }
     try { localStorage.setItem(EMAIL_KEY, email); } catch(e){}
-    showMsg("✅ Account saved on this device — cloud sync coming soon");
+    showMsg("✅ Account saved on this device");
   });
   window.SatsFamilyUsername = getName;
   renderIdentity();

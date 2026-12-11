@@ -382,7 +382,7 @@
             </div>
             <!-- PREMIUM -->
             <div class="tab-panel" id="panel-premium" role="tabpanel" aria-labelledby="tab-premium">
-              <p class="fineprint" style="margin-top:0;">Starter Pack and VIP are live now — pay with crypto via NOWPayments and your payment is verified automatically. Premium applies to Bitcoin Rush only. The other upgrades below switch on at launch.</p>
+              <p class="fineprint" style="margin-top:0;">Pay with crypto via NOWPayments — your payment is verified automatically and your upgrade activates right away. Premium applies to Bitcoin Rush only.</p>
               <div id="premiumList"></div>
             </div>
             <!-- WALLET -->
@@ -400,7 +400,7 @@
                 <li><span>Complete a mission (below)</span><span class="plus">+10–50 Bitcoin sats</span></li>
               </ul>
               <button class="btn primary" id="withdrawBtn" disabled style="width:100%;">Withdraw via Lightning — 1,000 Bitcoin sats</button>
-              <p class="fineprint">Payouts are funded only by ad and upgrade revenue — never out of thin air. When the pool is funded and you reach 1,000 Bitcoin sats, withdrawal sends real bitcoin to your Lightning address. At launch scale that's cents per player per day, growing with the player base.</p>
+              <p class="fineprint">Reach 1,000 Bitcoin sats and request a withdrawal to your Lightning address. Minimum withdrawal: 1,000 sats. Manual processing: 1 to 48 hours.</p>
             </div>
           </div>
         </section>
@@ -420,26 +420,6 @@
         </section>
       </div>
 
-      <!-- HOW THE MONEY WORKS -->
-      <section class="card explainer" aria-label="How the real money works">
-        <h2>How the real money works</h2>
-        <p class="sub">No magic, no Ponzi maths — the same model real reward games run on.</p>
-        <div class="explainer-grid">
-          <div class="step">
-            <h3>1. Players generate revenue</h3>
-            <p>Rewarded ads pay per view, and premium upgrades ($0.99–$14.99, plus the $4.99/month VIP subscription) are bought by players who want to mine faster. That money is the only source of payouts.</p>
-          </div>
-          <div class="step">
-            <h3>2. Revenue funds the Bitcoin pool</h3>
-            <p>In the live game, a share of every ad view and purchase buys real bitcoin for the payout pool. Bitcoin are claims on that pool — the game never promises more than the pool holds.</p>
-          </div>
-          <div class="step">
-            <h3>3. Withdraw over Lightning</h3>
-            <p>At launch: reach 1,000 Bitcoin and withdraw instantly to any Lightning wallet. Small at first — cents a day per player — and it grows as more players and advertisers join.</p>
-          </div>
-        </div>
-        <p class="session-note">Your progress saves automatically on this device — rigs keep earning for up to 8 hours while you're away. Play Billing and live ads switch on with the Android launch.</p>
-      </section>
     </div>
 
     <!-- MODAL -->
@@ -473,10 +453,7 @@
           buy: "https://nowpayments.io/payment/?iid=5451775748",
           desc: "For 30 days: a 2× mining multiplier on everything, +50 Bitcoin every day you play, and the VIP badge. The Bitcoin alone can cover the month.",
           note: "One-time payment for 30 days of VIP — no auto-renewal. Pay again anytime to extend. The 2× multiplier and daily Bitcoin apply while VIP is active." },
-        { id: "boostpack", name: "Boost Pack",        price: "$1.99",  desc: "2× mining on everything for 24 hours. The classic head start." },
-        { id: "dragon",    name: "Dragonmint X1 Rig", price: "$4.99",  desc: "A premium rig that mines 500 Bitcoin sats/sec and never wears out. Yours forever." },
-        { id: "noads",     name: "Remove Ads",        price: "$6.99",  live: true, desc: "No more ad breaks — keep the daily 2× boost anyway, on the house. One purchase removes ads everywhere on the site." },
-        { id: "founder",   name: "Founder Pack",      price: "$14.99", desc: "Dragonmint X1 + Remove Ads + a permanent +50% multiplier and the Founder badge." }
+        { id: "noads",     name: "Remove Ads",        price: "$6.99",  live: true, desc: "No more ad breaks — keep the daily 2× boost anyway, on the house. One purchase removes ads everywhere on the site." }
       ];
       var MISSIONS = [
         { id: "m_taps",   name: "Warm up the finger — tap 100 times",        target: 100,  reward: 10, metric: function () { return S.taps; } },
@@ -879,7 +856,7 @@
           var noadsOn = p.id === "noads" && st.noads;
           html += '<div class="item' + (p.featured ? ' featured' : '') + '"><div class="icon">' + ICONS[p.icon || "star"] + '</div>' +
             '<div class="info"><div class="name">' + p.name +
-            (live ? ' <span class="pill tag">This game only</span>' : ' <span class="pill launch">At launch</span>') +
+            ' <span class="pill tag">This game only</span>' +
             (p.tag ? ' <span class="pill tag">' + p.tag + '</span>' : '') + '</div>' +
             '<div class="desc">' + p.desc + '</div>' +
             (ownedStarter ? '<div class="desc"><strong>Starter unlocked ✓</strong></div>' : '') +
@@ -894,23 +871,10 @@
               html += '<button class="btn primary" data-buy="' + p.id + '" style="margin-top:4px;">Buy — pay with crypto</button><br/>' +
                 '<button data-check="' + p.id + '" style="margin-top:4px;">Check payment</button>';
             }
-          } else {
-            html += '<button data-premium="' + p.id + '" style="margin-top:4px;">Launch details</button>';
           }
           html += '</div></div>';
         });
         $("premiumList").innerHTML = html;
-        Array.prototype.forEach.call($("premiumList").querySelectorAll("button[data-premium]"), function (b) {
-          b.addEventListener("click", function () {
-            var p = null; PREMIUM.forEach(function (x) { if (x.id === b.getAttribute("data-premium")) p = x; });
-            openModal(p.name + " — " + p.price,
-              "<p>" + p.desc + "</p>" +
-              (p.note ? "<p>" + p.note + "</p>" : "") +
-              "<p>Premium purchases switch on at launch: <strong>Google Play Billing</strong> inside the Android app, and card checkout on the web version. The price you see now is the locked launch price.</p>" +
-              "<p>Why it matters: premium revenue is one of the two streams that fund the real-Bitcoin payout pool — buyers literally pay the miners.</p>",
-              [{ label: "Got it", primary: true }]);
-          });
-        });
         Array.prototype.forEach.call($("premiumList").querySelectorAll("button[data-buy]"), function (b) {
           b.addEventListener("click", function () { buyPremium(b.getAttribute("data-buy"), b); });
         });
@@ -1222,8 +1186,8 @@
       $("withdrawBtn").addEventListener("click", function () {
         if (S.wallet < WITHDRAW_THRESHOLD) return;
         openModal("Withdraw " + fmtFull(S.wallet) + " Bitcoin sats",
-          "<p>You've reached the payout threshold. At launch, this step asks for your Lightning address and sends the Bitcoin sats instantly — paid from the revenue-funded pool.</p>" +
-          "<p>In this web preview, payouts aren't live yet: they switch on with the Android launch, once ad and premium revenue is flowing into the pool. Your wallet balance design, threshold and Lightning flow are exactly what ships.</p>",
+          "<p>You've reached the payout threshold. Tap the Withdraw button at the top of the page, enter your Lightning address, and send your request.</p>" +
+          "<p>Minimum withdrawal: 1,000 sats. Manual processing: 1 to 48 hours.</p>",
           [{ label: "Understood", primary: true }]);
       });
 
@@ -2882,7 +2846,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var email = document.getElementById("sf-profile-email-input").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("Enter a valid email address."); return; }
     try { localStorage.setItem(EMAIL_KEY, email); } catch(e){}
-    showMsg("✅ Account saved on this device — cloud sync coming soon");
+    showMsg("✅ Account saved on this device");
   });
   window.SatsFamilyUsername = getName;
   renderIdentity();
