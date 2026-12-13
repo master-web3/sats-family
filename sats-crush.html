@@ -726,6 +726,11 @@ showStart();
   #sf-profile-card .sf-prof-note{font-size:12.5px;color:#9ca3af;margin-top:8px}
   #sf-profile-msg{margin-top:10px;font-weight:700;color:#86efac;display:none}
   #sf-profile-err{margin-top:10px;font-weight:700;color:#fca5a5;display:none}
+  #sf-profile-card .sf-prof-btn:disabled{opacity:.6;cursor:default}
+  #sf-profile-card .sf-prof-btn-alt{background:#1f2937;color:#f9fafb;border:1px solid #4b5563}
+  #sf-profile-card .sf-prof-link{display:block;width:100%;margin-top:8px;background:none;border:0;color:#fbbf24;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
+  #sf-auth-loggedin .sf-prof-row b{color:#86efac;word-break:break-all;text-align:right}
+  #sf-profile-otp-input{text-align:center;letter-spacing:6px;font-size:18px;font-weight:800}
   #sf-top-upgrade{background:#f59e0b;color:#111827}
   #sf-top-withdraw{background:#1f2937;color:#f9fafb;border:1px solid #f59e0b!important}
   #sf-badge{position:fixed;left:12px;bottom:12px;z-index:9999;background:#111827;color:#fbbf24;border:1px solid #f59e0b;border-radius:999px;padding:8px 14px;font:700 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);user-select:none}
@@ -822,10 +827,22 @@ showStart();
   <label for="sf-profile-name-input">Change username</label>
   <input id="sf-profile-name-input" type="text" maxlength="20" autocomplete="off" placeholder="3-20 characters">
   <button type="button" id="sf-profile-name-save" class="sf-prof-btn">Save username</button>
-  <label for="sf-profile-email-input">Sign up with email</label>
-  <input id="sf-profile-email-input" type="email" autocomplete="email" placeholder="you@example.com">
-  <button type="button" id="sf-profile-email-save" class="sf-prof-btn">Sign up</button>
-  <p class="sf-prof-note">Your username is auto-generated and saved on this device. Add your email to sign up.</p>
+  <div id="sf-auth-loggedin" style="display:none">
+    <div class="sf-prof-row"><span>✅ Logged in</span><b id="sf-auth-email"></b></div>
+    <button type="button" id="sf-auth-logout" class="sf-prof-btn sf-prof-btn-alt">Log out</button>
+  </div>
+  <div id="sf-auth-form">
+    <label for="sf-profile-email-input" id="sf-auth-label">Sign up with email</label>
+    <input id="sf-profile-email-input" type="email" autocomplete="email" placeholder="you@example.com">
+    <button type="button" id="sf-profile-email-save" class="sf-prof-btn">Send code</button>
+    <div id="sf-auth-otp" style="display:none">
+      <label for="sf-profile-otp-input">Enter 6-digit code</label>
+      <input id="sf-profile-otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <button type="button" id="sf-auth-verify" class="sf-prof-btn">Verify &amp; continue</button>
+      <button type="button" id="sf-auth-resend" class="sf-prof-link">Resend code</button>
+    </div>
+    <p class="sf-prof-note" id="sf-auth-note">Your username is auto-generated and saved on this device. Add your email to sign up — we email you a 6-digit code to verify.</p>
+  </div>
   <div id="sf-profile-msg"></div>
   <div id="sf-profile-err"></div>
 </div></div>
@@ -2221,14 +2238,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 (function(){
-  // Player identity: auto-generated username + optional local email sign-up.
+  // Player identity: auto-generated username + email sign-up/login verified by OTP.
   var NAME_KEY = "satsFamilyUsername_v1";
-  var EMAIL_KEY = "satsFamilyEmail_v1";
+  var EMAIL_KEY = "satsFamilyEmail_v1";        // registered email (known on this device)
+  var AUTH_KEY = "satsFamilyAuth_v1";          // {email, verified:true, since} when logged in
   var ADJ = ["Swift","Brave","Lucky","Cosmic","Golden","Turbo","Happy","Clever","Mighty","Sunny","Rapid","Bold","Jolly","Noble","Peppy","Witty"];
   var ANIMAL = ["Fox","Panda","Tiger","Eagle","Wolf","Koala","Falcon","Otter","Lion","Zebra","Hawk","Bear","Lynx","Moose","Crane","Viper"];
   function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
   function generate(){ return pick(ADJ) + pick(ANIMAL) + (1000 + Math.floor(Math.random()*9000)); }
   function validName(n){ return /^[A-Za-z0-9_-]{3,20}$/.test(n); }
+  function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
   function getName(){
     var n = null;
     try { n = localStorage.getItem(NAME_KEY); } catch(e){}
@@ -2241,12 +2260,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function shortPid(){
     var id = "";
     try { id = (typeof window.SatsFamilyPlayerId === "function") ? window.SatsFamilyPlayerId() : (localStorage.getItem("satsFamilyPlayerId_v1") || ""); } catch(e){}
-    return id ? id.slice(0, 8) : "—";
+    return id ? id.slice(0, 8) : "\u2014";
+  }
+  function registeredEmail(){
+    try { return (localStorage.getItem(EMAIL_KEY) || "").trim().toLowerCase(); } catch(e){ return ""; }
+  }
+  function authState(){
+    try {
+      var a = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      if (a && a.verified && validEmail(a.email || "")) return a;
+    } catch(e){}
+    return null;
   }
   var overlay = document.getElementById("sf-profile-overlay");
   var topName = document.getElementById("sf-top-username");
   var msg = document.getElementById("sf-profile-msg");
   var err = document.getElementById("sf-profile-err");
+  var pendingEmail = "";
   function showMsg(t){ err.style.display = "none"; msg.textContent = t; msg.style.display = "block"; }
   function showErr(t){ msg.style.display = "none"; err.textContent = t; err.style.display = "block"; }
   function renderIdentity(){
@@ -2255,9 +2285,53 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.getElementById("sf-profile-username").textContent = n;
     document.getElementById("sf-profile-pid").textContent = shortPid();
     document.getElementById("sf-profile-name-input").value = n;
-    var email = "";
-    try { email = localStorage.getItem(EMAIL_KEY) || ""; } catch(e){}
-    document.getElementById("sf-profile-email-input").value = email;
+    var auth = authState();
+    var known = registeredEmail();
+    document.getElementById("sf-auth-loggedin").style.display = auth ? "block" : "none";
+    document.getElementById("sf-auth-form").style.display = auth ? "none" : "block";
+    if (auth) {
+      document.getElementById("sf-auth-email").textContent = auth.email;
+    } else {
+      // Registered before on this device -> Login, never "Sign up" again.
+      var returning = !!known;
+      document.getElementById("sf-auth-label").textContent = returning ? "Login with email" : "Sign up with email";
+      document.getElementById("sf-profile-email-save").textContent = returning ? "Send login code" : "Send code";
+      document.getElementById("sf-auth-note").textContent = returning
+        ? "Welcome back! We email you a 6-digit code to log in."
+        : "Your username is auto-generated and saved on this device. Add your email to sign up \u2014 we email you a 6-digit code to verify.";
+      var input = document.getElementById("sf-profile-email-input");
+      if (!input.value) input.value = known;
+    }
+  }
+  function authApi(payload){
+    return fetch("/.netlify/functions/auth-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok) throw new Error(d.error || "Something went wrong. Try again.");
+        return d;
+      });
+    });
+  }
+  function sendCode(){
+    var email = document.getElementById("sf-profile-email-input").value.trim().toLowerCase();
+    if (!validEmail(email)) { showErr("Enter a valid email address."); return; }
+    var btn = document.getElementById("sf-profile-email-save");
+    btn.disabled = true; btn.textContent = "Sending\u2026";
+    authApi({ action: "send", email: email }).then(function(){
+      pendingEmail = email;
+      document.getElementById("sf-auth-otp").style.display = "block";
+      document.getElementById("sf-profile-otp-input").value = "";
+      document.getElementById("sf-profile-otp-input").focus();
+      showMsg("\u2709\ufe0f Code sent to " + email + " \u2014 enter it below (expires in 10 minutes).");
+    }).catch(function(e){
+      showErr(e.message || "Could not send the code. Try again.");
+    }).then(function(){
+      btn.disabled = false;
+      renderIdentity();
+    });
   }
   document.getElementById("sf-top-user").addEventListener("click", function(){
     msg.style.display = "none"; err.style.display = "none";
@@ -2271,13 +2345,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!validName(n)) { showErr("Username must be 3-20 characters (letters, numbers, _ or -)."); return; }
     try { localStorage.setItem(NAME_KEY, n); } catch(e){}
     renderIdentity();
-    showMsg("✅ Username saved: " + n);
+    showMsg("\u2705 Username saved: " + n);
   });
-  document.getElementById("sf-profile-email-save").addEventListener("click", function(){
-    var email = document.getElementById("sf-profile-email-input").value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("Enter a valid email address."); return; }
-    try { localStorage.setItem(EMAIL_KEY, email); } catch(e){}
-    showMsg("✅ Account saved on this device");
+  document.getElementById("sf-profile-email-save").addEventListener("click", sendCode);
+  document.getElementById("sf-auth-resend").addEventListener("click", sendCode);
+  document.getElementById("sf-auth-verify").addEventListener("click", function(){
+    var email = pendingEmail || document.getElementById("sf-profile-email-input").value.trim().toLowerCase();
+    var code = document.getElementById("sf-profile-otp-input").value.trim();
+    if (!validEmail(email)) { showErr("Enter a valid email address."); return; }
+    if (!/^\d{6}$/.test(code)) { showErr("Enter the 6-digit code from your email."); return; }
+    var btn = document.getElementById("sf-auth-verify");
+    btn.disabled = true; btn.textContent = "Verifying\u2026";
+    authApi({ action: "verify", email: email, code: code }).then(function(d){
+      try {
+        localStorage.setItem(EMAIL_KEY, d.email);
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ email: d.email, verified: true, since: Date.now() }));
+      } catch(e){}
+      pendingEmail = "";
+      document.getElementById("sf-auth-otp").style.display = "none";
+      renderIdentity();
+      showMsg(d.isNew
+        ? "\u2705 Registration successful \u2014 welcome! You are logged in as " + d.email
+        : "\u2705 Login successful \u2014 welcome back, " + d.email);
+    }).catch(function(e){
+      showErr(e.message || "Verification failed. Try again.");
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Verify & continue";
+    });
+  });
+  document.getElementById("sf-auth-logout").addEventListener("click", function(){
+    try { localStorage.removeItem(AUTH_KEY); } catch(e){}
+    document.getElementById("sf-auth-otp").style.display = "none";
+    renderIdentity();
+    showMsg("Logged out. Use Login with email to sign in again.");
   });
   window.SatsFamilyUsername = getName;
   renderIdentity();
