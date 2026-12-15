@@ -324,7 +324,7 @@
       <div class="layout">
         <!-- MINE ZONE -->
         <section class="mine" id="mineZone" aria-label="Mining area">
-          <button class="sound-toggle" id="soundBtn" aria-pressed="true" title="Toggle sound">Sound on</button>
+          <button class="sound-toggle" id="soundBtn" style="display:none" aria-pressed="true" title="Toggle sound">Sound on</button>
           <h1>BITCOIN SATS <span class="rush">RUSH</span></h1>
           <p class="tag">Tap the coin. Stack rigs. Catch golden blocks. Build toward real Lightning payouts.</p>
           <div class="coin-zone" id="coinZone">
@@ -487,7 +487,7 @@
          (NOWPayments IPN via Netlify Functions). "Applied" flags mark one-time
          benefits already granted on this device. */
       var PREMIUM_KEY = "satsFamilyPremium_v1";
-      var API_BASE = (location.protocol === "file:" || location.protocol === "content:") ? "https://satsrush.netlify.app" : "";
+      var API_BASE = "https://satsrush.netlify.app";
       function playerId() {
         var id = null;
         try { id = localStorage.getItem("satsFamilyPlayerId_v1"); } catch (e) {}
@@ -1894,7 +1894,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var path = location.pathname;
   var game = path.indexOf("kitchen") >= 0 ? "kitchen" : path.indexOf("boss") >= 0 ? "boss" : path.indexOf("merge") >= 0 ? "merge" : path.indexOf("block") >= 0 ? "block" : path.indexOf("crush") >= 0 ? "crush" : path.indexOf("game") >= 0 ? "rush" : "hub";
   // Netlify Functions live on the website; APKs (file://) must call the site origin.
-  var API_BASE = (location.protocol === "file:" || location.protocol === "content:") ? "https://satsrush.netlify.app" : "";
+  var API_BASE = "https://satsrush.netlify.app";
 
   // Player ID (stable per device) — ties NOWPayments invoices to this player.
   var PID_KEY = "satsFamilyPlayerId_v1";
