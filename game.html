@@ -1104,59 +1104,33 @@
       // User feedback 2026-12-08: unclear how long ad must run to count.
       // Rule now explicit: full 30 seconds visible = valid, boost unlocks.
       // Close early = no boost, toast says seconds left. Hidden tab pauses.
-      var BOOST_AD_SECONDS = 30;
       $("adBtn").addEventListener("click", function () {
         if (Date.now() < S.adReadyAt) return;
-        var totalMs = BOOST_AD_SECONDS * 1000, watchedMs = 0, lastTick = Date.now(), done = false;
-        openModal("Watch ad — 2× boost",
-          "<p>Watch the ad for the full <strong>30 seconds</strong> to unlock your boost. Closing early = no boost.</p>" +
-          "<div class='ad-frame'><div class='ad-brand'>YOUR BRAND HERE</div>" +
-          "<p class='fineprint'>Rewarded video ad · preview stand-in</p>" +
-          "<div class='ad-count' id='adCount'>Watch ad — boost unlocks in 30s</div>" +
-          "<div style='height:12px;background:#1f2937;border-radius:999px;overflow:hidden;margin-top:10px'><div id='adProgress' style='height:100%;width:0%;background:#f59e0b;border-radius:999px;transition:width .25s linear'></div></div></div>" +
-          "<p><strong>Reward:</strong> 2× mining boost for 2 minutes + <strong>25 Bitcoin</strong>.</p>",
-          [{ label: "Close — no boost", onClick: function () {
-              if (done) return; done = true; clearInterval(iv);
-              var left = Math.ceil((totalMs - watchedMs) / 1000);
-              toast("Closed early — <span class='t-green'>" + left + "s left</span>, no boost. Watch the full 30s to unlock it.");
-            } }]);
-        var iv = setInterval(function () {
-          var now = Date.now(), delta = now - lastTick; lastTick = now;
-          var countEl = $("adCount");
-          if (done) { clearInterval(iv); return; }
-          if (!countEl || !$("modalBack").classList.contains("on")) {
-            // Closed via backdrop / other path before finishing.
-            done = true; clearInterval(iv);
-            var left2 = Math.ceil((totalMs - watchedMs) / 1000);
-            if (left2 > 0) toast("Closed early — <span class='t-green'>" + left2 + "s left</span>, no boost. Watch the full 30s to unlock it.");
-            return;
-          }
-          if (document.hidden) { countEl.textContent = "Paused — come back to finish (" + Math.ceil((totalMs - watchedMs) / 1000) + "s left)"; return; }
-          watchedMs += delta;
-          var leftSec = Math.max(0, Math.ceil((totalMs - watchedMs) / 1000));
-          var bar = $("adProgress");
-          if (bar) bar.style.width = Math.min(100, watchedMs / totalMs * 100) + "%";
-          if (watchedMs < totalMs) { countEl.textContent = "Watch ad — boost unlocks in " + leftSec + "s"; return; }
-          done = true; clearInterval(iv);
-          countEl.textContent = "✅ Ad complete — boost ready!";
-          if (bar) bar.style.width = "100%";
-          var actions = $("modalActions");
-          actions.innerHTML = "";
-          var claim = document.createElement("button");
-          claim.className = "btn primary"; claim.textContent = "Claim 2× boost + 25 Bitcoin";
-          claim.addEventListener("click", function () {
+        try { localStorage.setItem("satsFamilyPendingBoost_v1", String(Date.now())); } catch(e){}
+        toast("Loading ad…");
+        setTimeout(function(){ location.reload(); }, 300);
+      });
+      (function grantPendingBoost(){
+        var raw=null; try{ raw=localStorage.getItem("satsFamilyPendingBoost_v1"); }catch(e){}
+        if(!raw) return;
+        try{ localStorage.removeItem("satsFamilyPendingBoost_v1"); }catch(e){}
+        if(Date.now()-Number(raw)>120000) return;
+        var tries=0;
+        var iv=setInterval(function(){
+          tries++;
+          if(window.__sfVignetteSeen){
+            clearInterval(iv);
             S.boostUntil = Date.now() + 120000;
             var aw = window.SatsFamilyCapTake ? SatsFamilyCapTake("rush", 25) : 25;
-            S.wallet += aw;
-            S.adReadyAt = Date.now() + 60000;
-            snd("boost");
-            toast("Boost active — <span class='t-green'>2× mining</span>" + (aw > 0 ? " and <span class='t-green'>+" + aw + " Bitcoin</span>" : " (daily Bitcoin limit reached)"));
-            closeModal(); renderAll();
-          });
-          actions.appendChild(claim);
-        }, 250);
-      });
-
+            S.wallet += aw; S.adReadyAt = Date.now() + 60000;
+            toast("Boost active — 2x mining +"+aw+" Bitcoin");
+            renderAll();
+          } else if(tries>48){
+            clearInterval(iv);
+            toast("No ad played — ad blocker/Brave may block it. No boost.");
+          }
+        },250);
+      })();
       /* ================= PRESTIGE ================= */
       $("prestigeBtn").addEventListener("click", function () {
         var gain = prestigeGain();
@@ -1845,7 +1819,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (el.id || el.getAttribute("name") || el.getAttribute("title")) return false;
     return true;
   }
-  function markVignetteSeen(){ vignetteSeen = true; }
+  function markVignetteSeen(){ vignetteSeen = true; window.__sfVignetteSeen = true; }
   (function watchVignette(){
     try {
       if (document.querySelectorAll) {
