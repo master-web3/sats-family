@@ -1106,31 +1106,28 @@
       // Close early = no boost, toast says seconds left. Hidden tab pauses.
       $("adBtn").addEventListener("click", function () {
         if (Date.now() < S.adReadyAt) return;
-        try { localStorage.setItem("satsFamilyPendingBoost_v1", String(Date.now())); } catch(e){}
-        toast("Loading ad…");
-        setTimeout(function(){ location.reload(); }, 300);
-      });
-      (function grantPendingBoost(){
-        var raw=null; try{ raw=localStorage.getItem("satsFamilyPendingBoost_v1"); }catch(e){}
-        if(!raw) return;
-        try{ localStorage.removeItem("satsFamilyPendingBoost_v1"); }catch(e){}
-        if(Date.now()-Number(raw)>120000) return;
-        var tries=0;
+        var left=15, done=false;
+        openModal("Watch ad — 2x boost",
+          "<p>Stay here <strong>15 seconds</strong>. Ad below, no leaving game.</p>"+
+          "<iframe data-aa='2464438' src='//acceptable.a-ads.com/2464438/?size=Adaptive' style='border:0;width:100%;height:250px;overflow:hidden;display:block;margin:auto'></iframe>"+
+          "<div class='ad-count' id='adCount'>Boost unlocks in 15s</div>",
+          [{label:"Close — no boost",onClick:function(){done=true;clearInterval(iv);}}]);
         var iv=setInterval(function(){
-          tries++;
-          if(window.__sfVignetteSeen){
-            clearInterval(iv);
-            S.boostUntil = Date.now() + 120000;
-            var aw = window.SatsFamilyCapTake ? SatsFamilyCapTake("rush", 25) : 25;
-            S.wallet += aw; S.adReadyAt = Date.now() + 60000;
-            toast("Boost active — 2x mining +"+aw+" Bitcoin");
-            renderAll();
-          } else if(tries>48){
-            clearInterval(iv);
-            toast("No ad played — ad blocker/Brave may block it. No boost.");
-          }
-        },250);
-      })();
+          if(done||document.hidden) return;
+          left--; var el=$("adCount"); if(!el){clearInterval(iv);return;}
+          if(left>0){el.textContent="Boost unlocks in "+left+"s";return;}
+          clearInterval(iv); el.textContent="Ad complete — claim boost";
+          var actions=$("modalActions"); actions.innerHTML="";
+          var claim=document.createElement("button"); claim.className="btn primary"; claim.textContent="Claim 2x boost + 25 Bitcoin";
+          claim.addEventListener("click",function(){
+            S.boostUntil=Date.now()+120000;
+            var aw=window.SatsFamilyCapTake?SatsFamilyCapTake("rush",25):25;
+            S.wallet+=aw; S.adReadyAt=Date.now()+60000;
+            toast("Boost active — 2x mining +"+aw+" Bitcoin"); closeModal(); renderAll();
+          });
+          actions.appendChild(claim);
+        },1000);
+      });
       /* ================= PRESTIGE ================= */
       $("prestigeBtn").addEventListener("click", function () {
         var gain = prestigeGain();
